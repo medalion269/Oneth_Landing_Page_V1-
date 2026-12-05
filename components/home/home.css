@@ -1,0 +1,77 @@
+/* The home page's own load-time touches (docs/DECISIONS.md, L33). Pure CSS, so they never wait for hydration; the
+   markup is the finished picture, so reduced motion shows it still. Tokens come from app/globals.css. */
+
+/* The hero card's report in progress: its bar fills to where the markup leaves it */
+@keyframes today-fill {
+  from {
+    transform: scaleX(0.08);
+  }
+}
+@keyframes today-tick {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .today-fill {
+    transform-origin: left center;
+    animation: today-fill 2.6s var(--ease-out-expo) both 1.7s;
+  }
+  .today-tick {
+    animation: today-tick 0.45s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+
+/* The order scene: details in the customer's email, lit as the AI reads them (lib/home-animations.ts) */
+.mail-hl {
+  border-radius: 5px;
+  padding: 1px 3px;
+  margin-inline: -1px;
+  background: rgb(3 63 254 / 0.09);
+  box-shadow: inset 0 0 0 1.25px rgb(3 63 254 / 0.65);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The questions: the answer slides open, the plus turns into a cross */
+.faq summary {
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq .faq-icon {
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.faq[open] .faq-icon {
+  transform: rotate(45deg);
+}
+@keyframes faq-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq[open] .faq-answer {
+    animation: faq-open 0.35s var(--ease-out-expo) both;
+  }
+}
+
+/* Phones: the "Book a free call" bar rises in once the hero's own button has scrolled away */
+.mobile-cta {
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    opacity 0.3s ease;
+}
+.mobile-cta[data-shown="false"] {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}

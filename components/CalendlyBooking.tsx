@@ -11,7 +11,7 @@ import "./calendly-booking.css";
  * Calendly's postMessage events (page height, event scheduled). Styles live in calendly-booking.css (classes cb-*).
  */
 
-/** The pilot call on Calendly (20 minutes). Change it here only: everything else uses calendlyUrl(). */
+/** The pilot call on Calendly (20 minutes), the default event. The home page passes its own (`url`, lib/site.ts). */
 export const CALENDLY_URL = "https://calendly.com/oneth/oneth-pilot-call";
 const SCRIPT_SRC = "https://assets.calendly.com/assets/external/widget.js";
 
@@ -26,7 +26,7 @@ type CalendlyApi = {
  * the script's own `prefill` option was ignored when tested. encodeURIComponent, not URLSearchParams: Calendly's
  * script re-encodes the link, and a "+" for a space then reaches the booking form as a literal "+".
  */
-export function calendlyUrl(prefill?: Prefill, embed = false): string {
+export function calendlyUrl(prefill?: Prefill, embed = false, base = CALENDLY_URL): string {
   const qs = [
     prefill?.name && `name=${encodeURIComponent(prefill.name)}`,
     prefill?.email && `email=${encodeURIComponent(prefill.email)}`,
@@ -35,7 +35,7 @@ export function calendlyUrl(prefill?: Prefill, embed = false): string {
   ]
     .filter(Boolean)
     .join("&");
-  return qs ? `${CALENDLY_URL}?${qs}` : CALENDLY_URL;
+  return qs ? `${base}?${qs}` : base;
 }
 
 let loading: Promise<CalendlyApi> | null = null;
@@ -82,7 +82,7 @@ function CloseIcon() {
  * It sizes itself to Calendly's content (`calendly.page_height`), hides Calendly's empty bottom band, and shows our own
  * loading and failure states (Calendly's widget.css is not loaded).
  */
-function CalendlyScheduler({ prefill, onBooked }: { prefill?: Prefill; onBooked?: () => void }) {
+function CalendlyScheduler({ prefill, onBooked, url }: { prefill?: Prefill; onBooked?: () => void; url: string }) {
   const box = useRef<HTMLDivElement>(null);
   const name = prefill?.name;
   const email = prefill?.email;
@@ -121,7 +121,7 @@ function CalendlyScheduler({ prefill, onBooked }: { prefill?: Prefill; onBooked?
       .then((c) => {
         if (cancelled) return;
         el.replaceChildren();
-        c.initInlineWidget({ url: calendlyUrl({ name, email }, true), parentElement: el });
+        c.initInlineWidget({ url: calendlyUrl({ name, email }, true, url), parentElement: el });
         // Safety net: should the height message ever be missed, never keep a loaded calendar behind the loader.
         el.querySelector("iframe")?.addEventListener("load", () => {
           reveal = window.setTimeout(() => setState((s) => (s === "loading" || s === "slow" ? "ready" : s)), REVEAL_MS);
@@ -135,10 +135,10 @@ function CalendlyScheduler({ prefill, onBooked }: { prefill?: Prefill; onBooked?
       window.clearTimeout(slow);
       window.clearTimeout(reveal);
     };
-  }, [name, email]);
+  }, [name, email, url]);
 
   const waiting = state !== "ready";
-  const fallback = calendlyUrl(prefill);
+  const fallback = calendlyUrl(prefill, false, url);
   return (
     // Its own height, shrinking (Calendly then scrolls inside its frame) on shorter screens. The hidden strip at the
     // bottom is always Calendly's empty band, so the last time slot and "Schedule Event" stay reachable.
@@ -189,6 +189,7 @@ export function CalendlyModal({
   title = "Book your pilot call",
   bookedTitle = "Your pilot call is booked",
   duration = "20 minutes",
+  url = CALENDLY_URL,
 }: {
   open: boolean;
   onClose: () => void;
@@ -201,6 +202,8 @@ export function CalendlyModal({
   title?: string;
   bookedTitle?: string;
   duration?: string;
+  /** The Calendly event; the pilot call unless given. */
+  url?: string;
 }) {
   const titleId = useId();
   const descId = useId();
@@ -237,7 +240,7 @@ export function CalendlyModal({
   if (!open || typeof document === "undefined") return null;
 
   const link = (text: string) => (
-    <a href={calendlyUrl(prefill)} target="_blank" rel="noopener noreferrer" className="cb-link">
+    <a href={calendlyUrl(prefill, false, url)} target="_blank" rel="noopener noreferrer" className="cb-link">
       {text}
     </a>
   );
@@ -277,6 +280,7 @@ export function CalendlyModal({
           </button>
         </div>
         <CalendlyScheduler
+          url={url}
           prefill={prefill}
           onBooked={() => {
             setBooked(true);

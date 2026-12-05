@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import Clarity from "@/components/Clarity";
-import { DESCRIPTION, FEATURES, SEARCH_TITLE, SHARE_TITLE, SITE_URL } from "@/lib/site";
+import { DESCRIPTION, ORG_ID, SEARCH_TITLE, SHARE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
@@ -39,8 +39,8 @@ export const viewport: Viewport = {
 };
 
 // Structured data (schema.org) so search engines and AI answers know who oneth is and what it does. Facts already on
-// the page only: no prices, ratings, address or social profiles (docs/DECISIONS.md, L29).
-const ORG_ID = `${SITE_URL}/#organization`;
+// the pages only: no prices, ratings, address or social profiles (docs/DECISIONS.md, L29). The product for accounting
+// firms (SoftwareApplication) is described by its own page, app/accounting-firms/page.tsx (L33).
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -50,7 +50,8 @@ const jsonLd = {
       name: "oneth",
       url: SITE_URL,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-icon.png`, width: 180, height: 180 },
-      description: "Operations software for accounting and bookkeeping firms in the UAE.",
+      description:
+        "oneth builds and runs AI for the back office of businesses in the UAE, with a person approving what matters. It also makes oneth for accounting firms.",
       areaServed: { "@type": "Country", name: "United Arab Emirates" },
     },
     {
@@ -59,19 +60,6 @@ const jsonLd = {
       name: "oneth",
       url: SITE_URL,
       inLanguage: "en",
-      publisher: { "@id": ORG_ID },
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": `${SITE_URL}/#software`,
-      name: "oneth",
-      url: SITE_URL,
-      description:
-        "oneth prepares the bookkeeping for accounting and bookkeeping firms in the UAE: invoices and receipts, bank reconciliation and UAE VAT, for clients on Zoho Books, Xero or TallyPrime. The firm's team reviews and approves every entry.",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      featureList: FEATURES,
-      audience: { "@type": "BusinessAudience", audienceType: "Accounting and bookkeeping firms in the UAE" },
       publisher: { "@id": ORG_ID },
     },
   ],

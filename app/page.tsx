@@ -1,16 +1,24 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import DocumentWorkflow from "@/components/DocumentWorkflow";
-import Reconciliation from "@/components/Reconciliation";
-import ApprovalWorkflow from "@/components/ApprovalWorkflow";
-import PortalScene from "@/components/PortalScene";
-import Features from "@/components/Features";
-import CapacityCheck from "@/components/CapacityCheck";
-import PilotForm from "@/components/PilotForm";
-import Footer from "@/components/Footer";
 import ScrollManager from "@/components/ScrollManager";
-import MobileTabBar from "@/components/MobileTabBar";
+import BookCall from "@/components/home/BookCall";
+import Build from "@/components/home/Build";
+import HomeFooter from "@/components/home/HomeFooter";
+import HomeHero from "@/components/home/HomeHero";
+import HomeNav from "@/components/home/HomeNav";
+import Hours from "@/components/home/Hours";
+import MobileCta from "@/components/home/MobileCta";
+import { PicksProvider } from "@/components/home/Picks";
+import Promises from "@/components/home/Promises";
+import Proof from "@/components/home/Proof";
+import Questions from "@/components/home/Questions";
+import Steps from "@/components/home/Steps";
+import Workflow from "@/components/home/Workflow";
+import "@/components/home/home.css";
 
+/**
+ * oneth.ai: AI for the back office of any business (docs/DECISIONS.md, L33). One ask, a free 20-minute call, repeated
+ * down the page. The page for UAE accounting firms that was here until 5 Dec 2026 lives at /accounting-firms.
+ * Its metadata is the root layout's (lib/site.ts).
+ */
 export default function Home() {
   return (
     <>
@@ -20,19 +28,22 @@ export default function Home() {
       >
         Skip to content
       </a>
-      <Navbar />
-      <main id="main">
-        <Hero />
-        <DocumentWorkflow />
-        <Reconciliation />
-        <ApprovalWorkflow />
-        <PortalScene />
-        <Features />
-        <CapacityCheck />
-        <PilotForm />
-      </main>
-      <Footer />
-      <MobileTabBar />
+      <HomeNav />
+      <PicksProvider>
+        <main id="main">
+          <HomeHero />
+          <Hours />
+          <Workflow />
+          <Build />
+          <Steps />
+          <Proof />
+          <Promises />
+          <Questions />
+          <BookCall />
+        </main>
+      </PicksProvider>
+      <HomeFooter />
+      <MobileCta />
       <ScrollManager />
     </>
   );

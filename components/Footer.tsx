@@ -121,7 +121,7 @@ const stop = (offset: number, opacity: number): ReactNode => (
  * low on the horizon; each ridge is filled with the page colour, so the nearer dunes hide its lower edge
  * and the rays near the ground.
  */
-function DuneSunrise() {
+export function DuneSunrise() {
   return (
     <svg viewBox="0 -200 1600 520" preserveAspectRatio="xMidYMax slice" className="block h-full w-full">
       <defs>

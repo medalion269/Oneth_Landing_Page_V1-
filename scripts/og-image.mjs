@@ -1,18 +1,19 @@
-// Renders the share picture, app/opengraph-image.png (1200 x 630), from the page's own fonts, tokens, logo and hero line
-// (docs/DECISIONS.md, L29). Re-run it when the hero line changes, then rebuild.
+// Renders the accounting-firm page's share picture, app/accounting-firms/opengraph-image.png (1200 x 630), from that
+// page's own fonts, tokens, logo and hero line (docs/DECISIONS.md, L29, L33). Re-run it when the hero line changes,
+// then rebuild. The home page's picture is made by scripts/og-image-home.mjs.
 //
 //   cd landing
 //   npm run build && npx next start -p 3210 -H 127.0.0.1     (in a second terminal)
 //   node scripts/og-image.mjs [out.png] [base url]
 //
-// Uses the Playwright that the app (../frontend) already installs.
+// Uses the Playwright that the app (../frontend) already installs; set PLAYWRIGHT_DIR to use another copy.
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require("../../frontend/node_modules/playwright");
+const { chromium } = require(process.env.PLAYWRIGHT_DIR || "../../frontend/node_modules/playwright");
 
-const OUT = process.argv[2] ?? fileURLToPath(new URL("../app/opengraph-image.png", import.meta.url));
+const OUT = process.argv[2] ?? fileURLToPath(new URL("../app/accounting-firms/opengraph-image.png", import.meta.url));
 const BASE = process.argv[3] ?? "http://127.0.0.1:3210";
 
 // lucide FileText, as the app draws it (18px, stroke 1.75)
@@ -84,7 +85,7 @@ h1.display{margin-top:22px;font-size:60px;display:flex;flex-direction:column}
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/accounting-firms", { waitUntil: "networkidle" });
   const info = await page.evaluate(() => {
     const h1 = document.querySelector("#hero-title");
     return {

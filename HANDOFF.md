@@ -6,6 +6,10 @@ Paste everything below the line into Claude Code, opened at the oneth repo and w
 
 You are picking up an existing project: the pre-launch landing page for **oneth (oneth.ai)**, an AI operations platform for accounting and bookkeeping firms in the UAE (2 to 50 people). It prepares bookkeeping work and accountants review and approve every decision. The page exists to collect **free pilot applications** and **waitlist signups**. It lives in `landing/` of the oneth repo, next to the app (`frontend/`) and the API (`backend/`). It is a separate app: the repo's `CLAUDE.md` and the app's token lint govern `frontend/` and `backend/`, not this folder. Read `README.md` first, then the files named below before changing anything.
 
+## Two pages since 6 Dec 2026 (docs/DECISIONS.md, L33)
+- **`/` (the home page):** AI for the back office of any business, not tied to one sector. One ask, a free 20-minute call, repeated down the page; the form sends an `enquiry` to `/api/apply`, then the Calendly window opens prefilled (`NEXT_PUBLIC_CALENDLY_INTRO_URL`, or the pilot call until that is set). Code in `components/home/`, words in `lib/home.ts`, animations in `lib/home-animations.ts`, CSS in `components/home/home.css`. Leave the funding plan and the financial-institution ambition off the page.
+- **`/accounting-firms`:** everything below describes this page. It was the home page until 5 Dec 2026 and is kept unchanged (`app/accounting-firms/page.tsx`); the git tag `landing-v1-accounting-firms` is the page as it was live. Where this file says "home page" or `app/page.tsx` below, read `/accounting-firms`.
+
 ## Stack and commands
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, GSAP 3.15 with ScrollTrigger and MotionPathPlugin via `@gsap/react`, and Geist through `next/font`. Node 24.
 - Do not use Three.js, Motion, scroll-smoothing libraries or video. All animation is HTML, SVG and GSAP.

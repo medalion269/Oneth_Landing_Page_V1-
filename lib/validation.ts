@@ -1,7 +1,9 @@
 import { LIMITS } from "./capacity";
+import { JOB_IDS, type JobId } from "./home";
 
 /**
- * Shared validation for the pilot application and waitlist forms, and the calculator's report request.
+ * Shared validation for the pilot application and waitlist forms, the calculator's report request, and the home
+ * page's call request (`enquiry`, docs/DECISIONS.md L33).
  * Runs in the browser for instant feedback and again in the API route,
  * so the server never trusts client-side checks.
  */
@@ -41,8 +43,20 @@ export interface ReportSubmission {
   fee: number;
 }
 
-export type Submission = PilotSubmission | WaitlistSubmission | ReportSubmission;
-export type FieldErrors = Partial<Record<"fullName" | "email" | "firmName" | "firmSize" | "phone" | "form", string>>;
+/** The home page's "Book a free call": who they are, what eats their team's week (ticked jobs and their own words). */
+export interface EnquirySubmission {
+  type: "enquiry";
+  fullName: string;
+  email: string;
+  company: string;
+  /** Optional; validated only when given */
+  phone: string;
+  work: string;
+  jobs: JobId[];
+}
+
+export type Submission = PilotSubmission | WaitlistSubmission | ReportSubmission | EnquirySubmission;
+export type FieldErrors = Partial<Record<"fullName" | "email" | "firmName" | "firmSize" | "phone" | "company" | "work" | "form", string>>;
 
 export type ValidationResult = { ok: true; data: Submission } | { ok: false; errors: FieldErrors };
 
@@ -116,6 +130,29 @@ export function validateSubmission(input: unknown): ValidationResult {
     }
     if (emailError) return { ok: false, errors: { email: emailError } };
     return { ok: true, data: { type: "report", email, firmName, accountants, clients, fee } };
+  }
+
+  if (type === "enquiry") {
+    const fullName = str(raw.fullName, 120);
+    const email = str(raw.email, 254).toLowerCase();
+    const company = str(raw.company, 120);
+    const phone = str(raw.phone, 30);
+    const work = str(raw.work, 1000);
+    const picked = Array.isArray(raw.jobs) ? raw.jobs : [];
+    const jobs = JOB_IDS.filter((id) => picked.includes(id));
+    const errors: FieldErrors = {};
+
+    if (fullName.length < 2) errors.fullName = "Enter your name.";
+    const emailError = validateEmail(email);
+    if (emailError) errors.email = emailError.replace("name@yourfirm.ae", "name@company.ae");
+    if (company.length < 2) errors.company = "Enter your company's name.";
+    if (phone) {
+      const phoneError = validatePhone(phone);
+      if (phoneError) errors.phone = phoneError;
+    }
+
+    if (Object.keys(errors).length) return { ok: false, errors };
+    return { ok: true, data: { type: "enquiry", fullName, email, company, phone, work, jobs } };
   }
 
   return { ok: false, errors: { form: "Unknown form type." } };

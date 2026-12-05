@@ -1,8 +1,12 @@
 # oneth landing page (oneth.ai)
 
-Pre-launch landing page for oneth, an AI operations platform for UAE accounting and bookkeeping firms.
-It is built for pilot applications and waitlist signups. It lives in `landing/` of the oneth repo, as its own app
-next to the firm's app (`../frontend`) and the API (`../backend`).
+The public site for oneth. Two pages (`../docs/DECISIONS.md`, L33):
+
+- **`/`**: AI for the back office of any business. One ask, a free 20-minute call: a short form, then Calendly.
+- **`/accounting-firms`**: oneth for UAE accounting and bookkeeping firms, the home page until 5 Dec 2026, kept
+  unchanged, for pilot applications and waitlist signups (git tag `landing-v1-accounting-firms` is that page as it was live).
+
+It lives in `landing/` of the oneth repo, as its own app next to the firm's app (`../frontend`) and the API (`../backend`).
 
 Stack: Next.js 16 (App Router), TypeScript, Tailwind CSS 4, GSAP 3 with ScrollTrigger and MotionPathPlugin (`@gsap/react`), and Geist via `next/font`.
 There is no Three.js, no scroll-smoothing library and no video. Every animation is built from HTML, SVG and GSAP timelines.
@@ -45,16 +49,16 @@ Requires Node 20 or newer (built and tested on Node 24).
 
 ## Form submissions
 
-`POST /api/apply` handles both the pilot application and the waitlist. It validates input on the server (`lib/validation.ts`, shared with the browser) and then delivers it to the first backend it finds configured:
+`POST /api/apply` handles the home page's call requests (`enquiry`), the pilot application, the waitlist and the calculator's report requests. It validates input on the server (`lib/validation.ts`, shared with the browser) and then delivers it to the first backend it finds configured:
 
 1. **Supabase**: set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Inserts go through the REST API from the server only.
 2. **Any JSON endpoint**: set `SUBMISSION_ENDPOINT` (and optionally `SUBMISSION_ENDPOINT_TOKEN`, sent as a bearer token).
-3. **An email through Resend**: set `RESEND_API_KEY` (a "Sending access" key) and `RESEND_TO`. Each submission arrives as a plain-text email; replying answers the visitor. Until a domain is verified in Resend, `RESEND_TO` must be the address the Resend account was created with, and the sender is Resend's `onboarding@resend.dev`. After verifying `oneth.ai` in Resend, set `RESEND_FROM` (for example `oneth <pilot@oneth.ai>`). The free plan sends 100 emails a day.
+3. **An email through Resend**: set `RESEND_API_KEY` (a "Sending access" key) and `RESEND_TO`. Each submission arrives as a plain-text email (a call request as "Call request: company (name)", with the jobs they ticked and their own words); replying answers the visitor. Until a domain is verified in Resend, `RESEND_TO` must be the address the Resend account was created with, and the sender is Resend's `onboarding@resend.dev`. After verifying `oneth.ai` in Resend, set `RESEND_FROM` (for example `oneth <pilot@oneth.ai>`). The free plan sends 100 emails a day.
 4. **Nothing set: development mode.** The form still validates and responds, but nothing is stored. The success screen shows a yellow **Development mode: not saved** notice, so no one mistakes it for a real signup.
 
 Copy `.env.example` to `.env.local` and fill in one option.
 
-Supabase tables (the default names can be changed with `SUPABASE_PILOT_TABLE` and `SUPABASE_WAITLIST_TABLE`):
+Supabase tables (the default names can be changed with `SUPABASE_PILOT_TABLE`, `SUPABASE_WAITLIST_TABLE` and `SUPABASE_ENQUIRY_TABLE`):
 
 ```sql
 create table public.pilot_applications (
@@ -68,6 +72,18 @@ create table public.pilot_applications (
   source text
 );
 
+create table public.enquiries (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  full_name text not null,
+  email text not null,
+  company text not null,
+  phone text,
+  jobs text[] not null default '{}',
+  work text,
+  source text
+);
+
 create table public.waitlist (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -78,10 +94,13 @@ create table public.waitlist (
 
 -- Only the server (service role) writes. Nobody can read through the public API.
 alter table public.pilot_applications enable row level security;
+alter table public.enquiries enable row level security;
 alter table public.waitlist enable row level security;
 ```
 
-The form includes a hidden honeypot field. Before launch, also add rate limiting at the edge (for example Vercel Firewall or Cloudflare).
+The call booking after a call request uses `NEXT_PUBLIC_CALENDLY_INTRO_URL` (a 20-minute Calendly event; set it in Vercel and redeploy). Until it is set, the pilot call's event is used.
+
+The forms include a hidden honeypot field. Before launch, also add rate limiting at the edge (for example Vercel Firewall or Cloudflare).
 
 ## Analytics
 
@@ -91,16 +110,25 @@ Microsoft Clarity (heatmaps and session recordings) loads from `components/Clari
 
 ```
 app/
-  layout.tsx            fonts, metadata, structured data (JSON-LD)
-  page.tsx              section order
+  layout.tsx            fonts, metadata, structured data (Organization, WebSite)
+  page.tsx              the home page's section order (components/home)
+  accounting-firms/page.tsx  oneth for accounting firms: its metadata, its JSON-LD (SoftwareApplication), section order
+  accounting-firms/opengraph-image.png  that page's share picture, made by scripts/og-image.mjs
   robots.ts, sitemap.ts robots.txt and sitemap.xml (canonical host: www.oneth.ai)
-  opengraph-image.png   the share picture for link previews (+ .alt.txt), made by scripts/og-image.mjs
+  opengraph-image.png   the home page's share picture for link previews (+ .alt.txt), made by scripts/og-image-home.mjs
   favicon.ico, icon.svg, apple-icon.png  the tab and home-screen icons (Next links them itself)
   manifest.ts           the web app manifest: name and the public/icon-*.png icons, made by scripts/make-icons.mjs
   not-found.tsx         the 404 page (status 404, noindex)
   globals.css           design tokens, CSS entrance animations, hero starting pose
   api/apply/route.ts    submission endpoint
-components/
+components/home/         the home page (L33)
+  HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, and a card of one morning's work done by AI
+  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick; the ticks travel to the form
+  Workflow.tsx          the one pinned scene: an order email becomes a sales order that a person approves
+  Build.tsx, Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  what we build, how we work, our product, trust, questions
+  BookCall.tsx          the call form, then the Calendly window; "Open the calendar" books without the form
+  MobileCta.tsx, HomeFooter.tsx, home.css  the phone bottom bar; the footer (the dunes); the page's own CSS
+components/            the accounting-firm page and the shared parts
   Navbar.tsx            hides on scroll down, returns on scroll up
   Hero.tsx              word-by-word headline; the clickable app rises and fills the screen
   AccountingDashboard.tsx  the app's Overview: the desktop grid (first screen of hero-app) + compact mobile card
@@ -124,13 +152,15 @@ components/
   Stage.tsx             fixed-size design canvas scaled to fit (used by pinned scenes)
   Brand.tsx             the oneth name, wordmark and icon (shared with the app)
 lib/
-  animations.ts         every scroll timeline, one function per section
+  animations.ts         every scroll timeline of the accounting-firm page, one function per section
+  home-animations.ts    the home page's reveals and its order scene
+  home.ts               the home page's words, jobs and its worked example (amounts and VAT in code)
   app-url.ts            where the "Sign in" links point
   capacity.ts           the calculator's arithmetic (whole minutes and dirhams, no DOM)
   capacity-pdf.ts       the calculator's one-page PDF report (pdf-lib, loaded only when asked)
   report-email.ts       the email the firm gets when someone downloads the report
   demo-data.ts          fictional companies; amounts and VAT derived in code
-  site.ts               the canonical address, search title, description and feature names (L29)
+  site.ts               the canonical address, each page's search title and description, the intro call link (L29, L33)
   validation.ts         shared client and server validation
 ```
 
