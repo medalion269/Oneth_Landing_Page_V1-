@@ -213,7 +213,7 @@ export async function capacityReportPdf(firm: Firm, who: { email: string; firmNa
   );
 
   // Next step: right after the text above, so the two can never overlap
-  const ctaBody = "A free one-month pilot on one of your clients shows what oneth takes off your team's month. No cost, no commitment. Apply at oneth.ai";
+  const ctaBody = "A free one-month pilot on one of your clients shows what oneth takes off your team's month. No cost, no commitment. Apply at oneth.ai/accounting-firms";
   const ctaBodyText: TextOptions = { size: 9.5, color: C.white, maxWidth: width - 36, leading: 13 };
   const ctaTop = y - 10;
   const ctaH = 13 + measure("See", { font: bold, size: 12 }) + 3 + measure(ctaBody, ctaBodyText) + 10;
