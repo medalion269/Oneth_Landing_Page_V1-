@@ -17,9 +17,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_DIR || "../../frontend/node_
 const OUT = process.argv[2] ?? fileURLToPath(new URL("../app/opengraph-image.png", import.meta.url));
 const BASE = process.argv[3] ?? "http://127.0.0.1:3210";
 
-const tick = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
-
-// The hero's card (lib/home.ts, TODAY): the first rows, the one waiting for a person, and the report in progress.
+// The hero's desk (components/home/Desk.tsx, lib/home.ts DESK): Sara's morning, what waits for her, and the report
+// in progress.
 const card = ({ wordmark, mark, lines, chip }) => `
 <div class="glow"></div>
 <div class="left">
@@ -32,12 +31,18 @@ const card = ({ wordmark, mark, lines, chip }) => `
   <p class="foot">Free 20-minute call <span class="sep">·</span> oneth.ai</p>
 </div>
 <div class="app">
-  <div class="head">${mark}<div><p class="t">This morning</p><p class="s">Done by AI, checked by your team</p></div></div>
-  <div class="row"><span class="ok">${tick}</span><span class="txt">Read 14 supplier invoices and keyed them in</span></div>
-  <div class="row"><span class="ok">${tick}</span><span class="txt">Matched 52 bank lines to what they pay for</span></div>
-  <div class="row"><span class="wait"><i></i></span><span class="txt">Drafted reminders for 3 customers who are late</span><span class="btn">Review</span></div>
-  <div class="row"><span class="ok">${tick}</span><span class="txt">Updated 6 orders from signed delivery notes</span></div>
-  <div class="row"><span class="work"><i></i></span><span class="txt">Putting together November’s sales report<span class="bar"><b></b></span></span></div>
+  <div class="head">${mark}<div><p class="t">Good morning, Sara</p><p class="s">47 tasks done by AI today</p></div><span class="pill"><i></i>AI at work</span></div>
+  <div class="panel">
+    <div class="lab"><span>Waiting for you</span><span class="warn">4 to approve</span></div>
+    ${[
+      ["Sales order SO-1184", "Palm Crest Hospitality", "3,276.00"],
+      ["Supplier bill, price changed", "Gulf Packaging · box price up", "2,913.75"],
+      ["Reminder to a late customer", "Blue Reef Events · 14 days late", "6,250.00"],
+    ]
+      .map(([t, s, a]) => `<div class="tile"><span class="txt"><b>${t}</b><em>${s}</em></span><span class="amt">AED ${a}</span></div>`)
+      .join("")}
+  </div>
+  <div class="panel work"><div class="tile"><span class="txt"><b>November sales report</b><span class="bar"><b></b></span></span><span class="acc">40%</span></div></div>
 </div>`;
 
 const css = `
@@ -55,22 +60,26 @@ h1.display{margin-top:22px;font-size:62px;display:flex;flex-direction:column}
 .sub{margin-top:22px;font-size:24px;line-height:1.35;color:var(--color-muted);max-width:540px;letter-spacing:-0.01em}
 .foot{font-size:19px;font-weight:550;color:var(--color-accent-ink);letter-spacing:-0.005em}
 .sep{color:var(--color-faint);margin:0 4px}
-.app{position:absolute;left:712px;top:104px;width:420px;padding:20px 22px 10px;background:var(--color-paper);border:1px solid var(--color-line);border-radius:24px;
-  box-shadow:0 1px 2px rgb(24 24 27/0.04),0 18px 48px rgb(24 24 27/0.08);font-family:var(--font-inter);font-weight:400;font-size:13.5px;color:var(--color-ink)}
-.head{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--color-line-soft)}
-.head img{width:30px;height:30px}
-.t{font-weight:600;font-size:15.5px;letter-spacing:-0.01em}
-.s{margin-top:2px;color:var(--color-muted);font-size:12.5px}
-.row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--color-line-soft)}
-.row:last-child{border-bottom:0}
-.row>span:first-child{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}
-.ok{background:var(--color-ok-soft);color:var(--color-ok)}
-.wait{background:var(--color-warn-soft)}.wait i{width:8px;height:8px;border-radius:50%;background:var(--color-warn)}
-.work{background:var(--color-accent-soft)}.work i{width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
-.txt{flex:1;line-height:1.35}
-.bar{display:block;margin-top:7px;width:190px;height:6px;border-radius:9px;background:var(--color-line-soft);overflow:hidden}
-.bar b{display:block;width:64%;height:100%;background:var(--color-accent);border-radius:9px}
-.btn{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;background:var(--color-ink);color:var(--color-paper);font-weight:600;font-size:12.5px}
+.app{position:absolute;left:700px;top:92px;width:440px;padding:16px 16px 16px;background:var(--color-canvas);border:1px solid var(--color-line);border-radius:24px;
+  box-shadow:0 1px 2px rgb(24 24 27/0.04),0 18px 48px rgb(24 24 27/0.10);font-family:var(--font-inter);font-weight:400;font-size:13px;color:var(--color-ink)}
+.head{display:flex;gap:11px;align-items:center;padding:2px 4px 14px}
+.head img{width:32px;height:32px}
+.t{font-weight:600;font-size:16px;letter-spacing:-0.01em}
+.s{margin-top:2px;color:var(--color-muted);font-size:12px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:600;font-size:12px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--color-accent)}
+.panel{background:var(--color-paper);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.panel.work{margin-top:8px}
+.lab{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 6px;font-weight:600;font-size:14px}
+.warn{background:var(--color-warn-soft);color:var(--color-warn);border-radius:999px;padding:2px 9px;font-size:11.5px}
+.tile{display:flex;align-items:center;gap:10px;background:var(--color-line-soft);border-radius:12px;padding:8px 12px}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.txt b{font-weight:600;font-size:13px}
+.txt em{font-style:normal;color:var(--color-muted);font-size:11.5px}
+.amt{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc{font-weight:600;font-size:12px;color:var(--color-accent-ink)}
+.bar{display:block;margin-top:7px;width:100%;height:6px;border-radius:9px;background:var(--color-paper);overflow:hidden}
+.bar b{display:block;width:40%;height:100%;background:var(--color-accent);border-radius:9px}
 `;
 
 const browser = await chromium.launch({ channel: "msedge" });
