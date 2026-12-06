@@ -46,7 +46,10 @@ export default function Workflow() {
           <StepRail />
 
           <div className="mt-5 grid items-start gap-3 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1.12fr)] lg:gap-4">
-            <Mail />
+            <div data-mail className="flex flex-col">
+              <Mail />
+              <PurchaseOrder />
+            </div>
             <div aria-hidden className="grid place-items-center py-1 text-faint lg:h-full">
               <ArrowDown size={20} className="lg:hidden" />
               <ArrowRight size={22} className="hidden lg:block" />
@@ -96,7 +99,7 @@ function Hl({ children }: { children: ReactNode }) {
 
 function Mail() {
   return (
-    <div data-mail className="rounded-app-card border border-line bg-paper p-4 shadow-lift sm:p-5">
+    <div className="relative z-10 rounded-app-card border border-line bg-paper p-4 shadow-lift sm:p-5">
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-firm-soft text-[13px] font-semibold text-firm">RH</span>
         <div className="min-w-0">
@@ -121,7 +124,77 @@ function Mail() {
   );
 }
 
+const PO_BRAND = "bg-[#6d2a36]";
+const PO_LABEL = "text-[#6b6b72]";
+
+/** The PDF attached to the email, printed: it peeks out under the email on large screens. */
+function PurchaseOrder() {
+  return (
+    <article
+      aria-hidden
+      className="relative z-0 mx-5 -mt-4 hidden rotate-[-1.4deg] rounded-[3px] bg-white px-5 pb-4 pt-7 font-sans text-[10px] leading-[1.45] text-[#1d1d20] shadow-[0_0_0_1px_rgb(24_24_27/0.06),0_1px_2px_rgb(0_0_0/0.08),0_14px_30px_-12px_rgb(0_0_0/0.28)] lg:block"
+    >
+      <header className="flex items-start gap-2.5">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-[5px] ${PO_BRAND} text-[10px] font-semibold tracking-wide text-[#f3dfe2]`}>PC</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-bold leading-tight tracking-[-0.01em]">Palm Crest Hospitality LLC</p>
+          <p className={PO_LABEL}>Al Quoz Industrial Area 3, Dubai, UAE</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-[12px] font-bold tracking-[0.06em]">PURCHASE ORDER</p>
+          <p dir="rtl" lang="ar" className={`${PO_LABEL} text-[11px]`}>
+            أمر شراء
+          </p>
+        </div>
+      </header>
+      <div className={`mt-2 h-[3px] rounded-full ${PO_BRAND}`} />
+      <div className="mt-2 flex gap-5">
+        <p>
+          <span className={PO_LABEL}>PO no.</span>{" "}
+          <span data-hl className="mail-hl font-semibold tabular-nums">
+            {ORDER.po}
+          </span>
+        </p>
+        <p>
+          <span className={PO_LABEL}>Deliver to</span> <span className="font-semibold">{ORDER.deliverTo}</span>
+        </p>
+      </div>
+      <div className="mt-2.5">
+        <div className={`grid grid-cols-[minmax(0,1fr)_48px_48px] gap-x-2 rounded-[2px] ${PO_BRAND} px-1.5 py-1 text-[8.5px] font-semibold text-white`}>
+          <span>Description</span>
+          <span className="text-right">Qty</span>
+          <span className="text-right">Unit price</span>
+        </div>
+        {ORDER_LINES.map((l) => (
+          <div key={l.item} className="grid grid-cols-[minmax(0,1fr)_48px_48px] gap-x-2 border-b border-[#ecebe7] px-1.5 py-1 tabular-nums">
+            <span>{l.item}</span>
+            <span className="text-right">
+              {l.qty} {l.unit}
+            </span>
+            <span className="text-right">{money(l.price)}</span>
+          </div>
+        ))}
+      </div>
+    </article>
+  );
+}
+
 const chip = "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold";
+
+/**
+ * A value in the sales order. While the AI reads the email it is a grey bar (like the accounting-firm page's
+ * Document card); the timeline swaps the bar for the value. The markup shows the value.
+ */
+function Slot({ children, w = "70%", end = false, className = "" }: { children: ReactNode; w?: string; end?: boolean; className?: string }) {
+  return (
+    <span data-slot className={`stack w-full ${className}`}>
+      <span data-sk aria-hidden className={`h-2.5 self-center rounded-full bg-line opacity-0 ${end ? "justify-self-end" : ""}`} style={{ width: w }} />
+      <span data-val className={end ? "justify-self-end" : ""}>
+        {children}
+      </span>
+    </span>
+  );
+}
 
 function Order() {
   return (
@@ -134,7 +207,10 @@ function Order() {
           </p>
         </div>
         <span className="stack ml-auto shrink-0">
-          <span data-status="waiting" className={`${chip} bg-warn-soft text-warn opacity-0`}>
+          <span data-status="reading" className={`${chip} justify-self-end bg-accent-soft text-accent-ink opacity-0`}>
+            <span className="live-dot size-1.5 rounded-full bg-accent" /> Reading
+          </span>
+          <span data-status="waiting" className={`${chip} justify-self-end bg-warn-soft text-warn opacity-0`}>
             Waiting for you
           </span>
           <span data-status="approved" className={`${chip} justify-self-end bg-ok-soft text-ok`}>
@@ -144,45 +220,55 @@ function Order() {
       </div>
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px]">
-        <dt data-field className="text-muted">Customer</dt>
-        <dd data-field>
-          {ORDER_EMAIL.company} <span className="hidden text-muted sm:inline">· existing customer</span>
+        <dt className="text-muted">Customer</dt>
+        <dd>
+          <Slot w="78%">
+            {ORDER_EMAIL.company} <span className="hidden text-muted sm:inline">· existing customer</span>
+          </Slot>
         </dd>
-        <dt data-field className="text-muted">Deliver to</dt>
-        <dd data-field>
-          {ORDER.deliverTo}, by {ORDER.deliverBy}
+        <dt className="text-muted">Deliver to</dt>
+        <dd>
+          <Slot w="56%">
+            {ORDER.deliverTo}, by {ORDER.deliverBy}
+          </Slot>
         </dd>
-        <dt data-field className="text-muted">Customer PO</dt>
-        <dd data-field className="tabular-nums">{ORDER.po}</dd>
+        <dt className="text-muted">Customer PO</dt>
+        <dd className="tabular-nums">
+          <Slot w="30%">{ORDER.po}</Slot>
+        </dd>
       </dl>
 
       <div className="mt-3 rounded-app-tile bg-line-soft px-3 py-1 text-[13px]">
         {ORDER_LINES.map((l) => (
-          <div key={l.item} data-field className="flex items-baseline gap-3 border-t border-line py-2 first:border-t-0">
-            <span className="min-w-0 flex-1 truncate">{l.item}</span>
-            <span className="shrink-0 tabular-nums text-muted">
-              {l.qty} {l.unit}
-              <span className="hidden sm:inline"> × {money(l.price)}</span>
+          <Slot key={l.item} w="100%" className="border-t border-line first:border-t-0">
+            <span className="flex items-baseline gap-3 py-2">
+              <span className="min-w-0 flex-1 truncate">{l.item}</span>
+              <span className="shrink-0 tabular-nums text-muted">
+                {l.qty} {l.unit}
+                <span className="hidden sm:inline"> × {money(l.price)}</span>
+              </span>
+              <span className="w-[72px] shrink-0 text-right font-semibold tabular-nums">{money(l.total)}</span>
             </span>
-            <span className="w-[72px] shrink-0 text-right font-semibold tabular-nums">{money(l.total)}</span>
-          </div>
+          </Slot>
         ))}
       </div>
 
-      <div data-field className="mt-2 flex justify-end gap-6 px-3 text-[13px] tabular-nums">
-        <span className="text-muted">
-          Subtotal <span className="text-ink">{money(ORDER.subtotal)}</span>
+      <Slot w="52%" end className="mt-2 px-3">
+        <span className="flex justify-end gap-6 text-[13px] tabular-nums">
+          <span className="text-muted">
+            Subtotal <span className="text-ink">{money(ORDER.subtotal)}</span>
+          </span>
+          <span className="text-muted">
+            VAT 5% <span className="text-ink">{money(ORDER.vat)}</span>
+          </span>
         </span>
-        <span className="text-muted">
-          VAT 5% <span className="text-ink">{money(ORDER.vat)}</span>
-        </span>
-      </div>
-      <div data-field className="mt-1 flex justify-end px-3 text-[15px] font-semibold tabular-nums">
-        <span>
+      </Slot>
+      <Slot w="28%" end className="mt-1 px-3">
+        <span className="text-[15px] font-semibold tabular-nums">
           <span className="mr-1.5 text-[12px] font-normal text-muted">AED</span>
           {money(ORDER.total)}
         </span>
-      </div>
+      </Slot>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {["Prices from their price list", "Both in stock for Thursday"].map((c) => (

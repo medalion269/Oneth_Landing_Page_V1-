@@ -53,7 +53,8 @@ export default function Desk() {
       <div className="hidden lg:block">
         <div className="desk-stage">
           <div data-desk role="img" aria-label={label} className="overflow-hidden rounded-[22px] border border-line bg-canvas shadow-float">
-            <Scaled width={1280} height={850}>
+            {/* The box keeps the desk's shape before Scaled measures it, so the page below never moves (the order scene's pin is measured from it) */}
+            <Scaled width={1280} height={850} className="aspect-[1280/850]">
               <DeskScreen />
             </Scaled>
           </div>

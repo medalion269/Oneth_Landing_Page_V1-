@@ -108,24 +108,27 @@ function orderTimeline(root: HTMLElement) {
   const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
   const steps = (n: number) => $$(root, `[data-step-on="${n}"]`);
   const highlights = $$(root, "[data-mail] [data-hl]");
-  const fields = $$(root, "[data-field]");
+  const slots = $$(root, "[data-slot]");
+  const bars = slots.map((s) => s.querySelector<HTMLElement>("[data-sk]")).filter((el): el is HTMLElement => !!el);
+  const values = slots.map((s) => s.querySelector<HTMLElement>("[data-val]")).filter((el): el is HTMLElement => !!el);
+  const reading = $$(root, "[data-status='reading']");
   const checks = $$(root, "[data-check]");
   const waiting = $$(root, "[data-status='waiting']");
   const approved = $$(root, "[data-status='approved']");
   const done = $$(root, "[data-done]");
   const approve = $$(root, "[data-approve]");
   const actions = $$(root, "[data-actions]");
-  const order = $$(root, "[data-order]");
 
   tl.set([...steps(2), ...steps(3), ...steps(4)], { opacity: 0 })
     .set(highlights, { backgroundColor: "rgba(3, 63, 254, 0)", boxShadow: "inset 0 0 0 1.25px rgba(3, 63, 254, 0)" })
-    .set(fields, { opacity: 0.12 })
+    .set(bars, { opacity: 1 })
+    .set(values, { opacity: 0 })
     .set(checks, { opacity: 0, scale: 0.6 })
     .set(approved, { opacity: 0 })
-    .set(waiting, { opacity: 1 })
+    .set(waiting, { opacity: 0 })
+    .set(reading, { opacity: 1 })
     .set(done, { opacity: 0, y: 8 })
-    .set(actions, { opacity: 1 })
-    .set(order, { opacity: 0.55 });
+    .set(actions, { opacity: 0.35 });
 
   // 2: the details are read
   tl.to(steps(2), { opacity: 1, duration: 0.3 }, 0.2)
@@ -134,10 +137,13 @@ function orderTimeline(root: HTMLElement) {
       { backgroundColor: "rgba(3, 63, 254, 0.09)", boxShadow: "inset 0 0 0 1.25px rgba(3, 63, 254, 0.65)", duration: 0.5, stagger: 0.22 },
       0.3,
     );
-  // 3: the order fills in, each field after the detail it came from
+  // 3: the order fills in, each grey bar giving way to its value
   tl.to(steps(3), { opacity: 1, duration: 0.3 }, 1.7)
-    .to(order, { opacity: 1, duration: 0.4 }, 1.7)
-    .to(fields, { opacity: 1, duration: 0.4, stagger: 0.18 }, 1.8)
+    .to(bars, { opacity: 0, duration: 0.2, stagger: 0.16 }, 1.8)
+    .to(values, { opacity: 1, duration: 0.35, stagger: 0.16 }, 1.85)
+    .to(reading, { opacity: 0, duration: 0.2 }, 2.7)
+    .to(waiting, { opacity: 1, duration: 0.25 }, 2.75)
+    .to(actions, { opacity: 1, duration: 0.3 }, 2.75)
     .to(checks, { opacity: 1, scale: 1, duration: 0.35, stagger: 0.15, ease: "back.out(2)" }, 2.9);
   // 4: a person approves
   tl.to(approve, { scale: 0.94, duration: 0.15 }, 3.7)
