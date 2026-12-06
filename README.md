@@ -121,11 +121,13 @@ app/
   not-found.tsx         the 404 page (status 404, noindex)
   globals.css           design tokens, CSS entrance animations, hero starting pose
   api/apply/route.ts    submission endpoint
-components/home/         the home page (L33)
-  HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, and a card of one morning's work done by AI
-  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick; the ticks travel to the form
-  Workflow.tsx          the one pinned scene: an order email becomes a sales order that a person approves
-  Build.tsx, Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  what we build, how we work, our product, trust, questions
+components/home/         the home page (L33, L34)
+  HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, then the desk
+  Desk.tsx              the hero's picture: a back office run by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own layout on phones
+  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick, filling the free call's agenda; the ticks travel to the form
+  Workflow.tsx          the one pinned scene: an order email (and its printed PO) becomes a sales order that a person approves
+  Build.tsx             what we build: a bento of small examples of the work
+  Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (its Overview, large), trust (each promise shown), questions
   BookCall.tsx          the call form, then the Calendly window; "Open the calendar" books without the form
   MobileCta.tsx, HomeFooter.tsx, home.css  the phone bottom bar; the footer (the dunes); the page's own CSS
 components/            the accounting-firm page and the shared parts
@@ -153,7 +155,7 @@ components/            the accounting-firm page and the shared parts
   Brand.tsx             the oneth name, wordmark and icon (shared with the app)
 lib/
   animations.ts         every scroll timeline of the accounting-firm page, one function per section
-  home-animations.ts    the home page's reveals and its order scene
+  home-animations.ts    the home page's reveals, the desk's lean and its order scene
   home.ts               the home page's words, jobs and its worked example (amounts and VAT in code)
   app-url.ts            where the "Sign in" links point
   capacity.ts           the calculator's arithmetic (whole minutes and dirhams, no DOM)
