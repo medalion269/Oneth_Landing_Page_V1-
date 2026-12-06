@@ -2,40 +2,70 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+import { OverviewGrid } from "@/components/AccountingDashboard";
 import Brand from "@/components/Brand";
+import { AppFrame } from "@/components/app/ui";
+import { Scaled } from "@/components/hero-app/Scaled";
 import { FIRMS_PATH } from "@/lib/site";
 import { useReveal } from "./useReveal";
 
 /**
- * Proof without testimonials: our own product. oneth for accounting firms, shown by the film the accounting-firm page
- * plays on phones (public/hero-film.mp4), and a link to that page.
+ * Proof without testimonials: our own product (docs/DECISIONS.md, L34). Large screens show oneth for accounting
+ * firms itself, its Overview as the accounting-firm page draws it (AppFrame and OverviewGrid, fictional data), large
+ * and running off the right edge of the page; phones play the film the accounting-firm page plays (public/hero-film.mp4).
+ * Then a link to that page.
  */
 export default function Proof() {
   const root = useReveal<HTMLElement>();
   return (
-    <section ref={root} id="proof" aria-labelledby="proof-title" className="relative py-20 sm:py-28">
-      <div className="container-x">
-        <div className="card grid items-center gap-8 overflow-hidden rounded-[28px]! p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-14 lg:p-14">
-          <div data-heading>
-            <p className="eyebrow">Our own product</p>
-            <h2 id="proof-title" className="headline mt-3 max-w-[14ch] text-balance">
-              We build our own, too.
-            </h2>
-            <p className="mt-5 max-w-lg text-pretty text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-muted">
-              <Brand className="font-medium text-ink" /> for accounting firms reads invoices, reconciles bank statements and prepares VAT returns, and
-              accountants approve every decision. It&apos;s the same way of working we bring to your business.
-            </p>
-            <Link href={FIRMS_PATH} className="btn btn-ghost mt-8">
-              <span>
-                See <Brand /> for accounting firms
-              </span>
-              <ArrowUpRight size={16} strokeWidth={2} />
-            </Link>
+    <section ref={root} id="proof" aria-labelledby="proof-title" className="relative overflow-x-clip py-20 sm:py-28">
+      <div className="container-x grid items-center gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-14">
+        <div data-heading className="relative z-10">
+          <p className="eyebrow">Our own product</p>
+          <h2 id="proof-title" className="headline mt-3 max-w-[14ch] text-balance">
+            We build our own, too.
+          </h2>
+          <p className="mt-5 max-w-md text-pretty text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-muted">
+            <Brand className="font-medium text-ink" /> for accounting firms reads invoices, reconciles bank statements and prepares VAT returns, and
+            accountants approve every decision. It&apos;s the same way of working we bring to your business.
+          </p>
+          <ul className="mt-6 space-y-2.5 text-[15px]">
+            {["Reads the documents, proposes every entry", "A person approves or changes each one", "Every decision kept with its reason"].map((t) => (
+              <li key={t} className="flex items-center gap-2.5">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink">
+                  <Check size={12} strokeWidth={2.6} />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <Link href={FIRMS_PATH} className="btn btn-ghost mt-8">
+            <span>
+              See <Brand /> for accounting firms
+            </span>
+            <ArrowUpRight size={16} strokeWidth={2} />
+          </Link>
+        </div>
+
+        <div data-reveal className="relative hidden h-[min(640px,48vw)] lg:block">
+          <div
+            role="img"
+            aria-label="The Overview of oneth for accounting firms, with fictional data: today's tasks, the decisions that need a person, the daily briefing, decisions this week, periods ready for sign-off and VAT deadlines."
+            className="absolute left-0 top-0 w-[max(1060px,86vw)] overflow-hidden rounded-[22px] border border-line bg-canvas shadow-float"
+          >
+            <Scaled width={1440} height={900} className="aspect-[1440/900]">
+              <div className="h-[900px] w-[1440px]">
+                <AppFrame section="overview" title="Overview" badge={14}>
+                  <OverviewGrid />
+                </AppFrame>
+              </div>
+            </Scaled>
           </div>
-          <div data-reveal className="mx-auto w-full max-w-[440px] overflow-hidden rounded-app-card border border-line bg-canvas">
-            <ProofFilm />
-          </div>
+        </div>
+
+        <div data-reveal className="mx-auto w-full max-w-[440px] overflow-hidden rounded-app-card border border-line bg-canvas shadow-lift lg:hidden">
+          <ProofFilm />
         </div>
       </div>
     </section>

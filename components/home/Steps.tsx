@@ -1,16 +1,21 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowRight, Check, FileText, Sparkles } from "lucide-react";
 import { STEPS } from "@/lib/home";
 import AnchorLink from "./AnchorLink";
 import { useReveal } from "./useReveal";
 
-/** How we work: four steps, one workflow at a time. On large screens the heading stays beside the steps. */
+/**
+ * How we work: four steps, one workflow at a time, each beside a small picture of what you get at that step
+ * (fictional; docs/DECISIONS.md, L34). On large screens the heading stays beside the steps.
+ */
 export default function Steps() {
   const root = useReveal<HTMLElement>();
+  const pictures = [<CallPicture key="call" />, <PlanPicture key="plan" />, <AlongsidePicture key="along" />, <RunPicture key="run" />];
   return (
     <section ref={root} id="how-we-work" aria-labelledby="how-title" className="relative py-20 sm:py-28">
-      <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+      <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-16">
         <div data-heading className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow">How we work</p>
           <h2 id="how-title" className="headline mt-3 max-w-[14ch] text-balance">
@@ -26,18 +31,106 @@ export default function Steps() {
 
         <ol className="space-y-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} data-stagger className="card flex gap-5 p-6 sm:p-7">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-canvas text-[14px] font-semibold tabular-nums">
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{s.title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{s.body}</p>
+            <li key={s.title} data-stagger className="card grid items-center gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_232px] sm:p-6">
+              <div className="flex gap-4">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold tabular-nums text-paper">{i + 1}</span>
+                <div>
+                  <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{s.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{s.body}</p>
+                </div>
+              </div>
+              <div aria-hidden className="rounded-[18px] bg-canvas p-3 font-app text-ink antialiased">
+                {pictures[i]}
               </div>
             </li>
           ))}
         </ol>
       </div>
     </section>
+  );
+}
+
+function Tile({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-[14px] bg-paper p-3 shadow-app ${className}`}>{children}</div>;
+}
+
+/** 1: the call, in the calendar. */
+function CallPicture() {
+  return (
+    <Tile className="flex items-center gap-3">
+      <div className="w-12 shrink-0 overflow-hidden rounded-[10px] border border-line text-center">
+        <p className="bg-accent py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">Tue</p>
+        <p className="py-1 text-[18px] font-semibold leading-6 tabular-nums">8</p>
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-[13px] font-semibold">Free call with oneth</p>
+        <p className="text-[12px] text-muted">10:00, 20 minutes</p>
+      </div>
+    </Tile>
+  );
+}
+
+/** 2: the plan for one workflow, with its fixed price. */
+function PlanPicture() {
+  return (
+    <Tile>
+      <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+        <FileText size={14} strokeWidth={1.75} className="text-muted" /> Plan: order entry
+      </p>
+      <dl className="mt-2 space-y-1 text-[11.5px]">
+        {[
+          ["AI", "drafts each order"],
+          ["Your team", "approves it"],
+          ["Price", "fixed, in AED"],
+        ].map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-2">
+            <dt className="whitespace-nowrap text-muted">{k}</dt>
+            <dd className="truncate font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Tile>
+  );
+}
+
+/** 3: running next to the team, every result checked. */
+function AlongsidePicture() {
+  return (
+    <Tile>
+      <p className="text-[13px] font-semibold">This week</p>
+      <div className="mt-2 space-y-1.5 text-[11.5px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-accent-ink">
+            <Sparkles size={11} strokeWidth={1.75} /> Prepared by AI
+          </span>
+          <span className="font-semibold tabular-nums">38</span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted">Checked by Sara</span>
+          <span className="font-semibold tabular-nums">38</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-line-soft">
+          <div className="h-full w-full rounded-full bg-ok" />
+        </div>
+      </div>
+    </Tile>
+  );
+}
+
+/** 4: it runs, and the next workflow is lined up. */
+function RunPicture() {
+  return (
+    <Tile>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold">Order entry</p>
+        <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-[11px] font-semibold text-ok">
+          <Check size={11} strokeWidth={2.6} /> Running
+        </span>
+      </div>
+      <p className="mt-2 flex items-center justify-between gap-2 rounded-[10px] border border-dashed border-line px-2.5 py-1.5 text-[11.5px]">
+        <span className="text-muted">Next</span>
+        <span className="font-medium">Supplier bills</span>
+      </p>
+    </Tile>
   );
 }
