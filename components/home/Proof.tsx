@@ -48,11 +48,13 @@ export default function Proof() {
           </Link>
         </div>
 
-        <div data-reveal className="relative hidden h-[min(640px,48vw)] lg:block">
+        {/* The frame is as wide as the clamp below, 1440 x 900 in shape (plus its border); the column takes its height, so the
+            next section always starts below it */}
+        <div data-reveal className="relative hidden h-[calc(clamp(1060px,86vw,1240px)*0.625+2px)] lg:block">
           <div
             role="img"
             aria-label="The Overview of oneth for accounting firms, with fictional data: today's tasks, the decisions that need a person, the daily briefing, decisions this week, periods ready for sign-off and VAT deadlines."
-            className="absolute left-0 top-0 w-[max(1060px,86vw)] overflow-hidden rounded-[22px] border border-line bg-canvas shadow-float"
+            className="absolute left-0 top-0 w-[clamp(1060px,86vw,1240px)] overflow-hidden rounded-[22px] border border-line bg-canvas shadow-float"
           >
             <Scaled width={1440} height={900} className="aspect-[1440/900]">
               <div className="h-[900px] w-[1440px]">
