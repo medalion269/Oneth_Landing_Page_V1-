@@ -34,15 +34,67 @@ export type JobId = (typeof JOBS)[number]["id"];
 export const JOB_IDS = JOBS.map((j) => j.id) as readonly JobId[];
 export const jobLabel = (id: JobId) => JOBS.find((j) => j.id === id)?.label ?? id;
 
-/** The hero's card: one morning of back-office work, across different kinds of business. Fictional. */
-export const TODAY = [
-  { text: "Read 14 supplier invoices and keyed them in", status: "done" },
-  { text: "Matched 52 bank lines to what they pay for", status: "done" },
-  { text: "Drafted reminders for 3 customers who are late", status: "waiting" },
-  { text: "Updated 6 orders from signed delivery notes", status: "done" },
-  { text: "Answered 9 “where is my order?” messages", status: "done" },
-  { text: "Putting together November’s sales report", status: "working" },
-] as const;
+/* ------------------------------------------------------------------ */
+/* The hero's picture: one morning in a fictional trading company's    */
+/* back office, run by AI and checked by Sara (components/home/Desk).  */
+/* ------------------------------------------------------------------ */
+
+/** Gulf Packaging raised the box price from 52.00 to 55.50: 50 cartons plus 5% VAT. */
+const boxBill = { qty: 50, now: 55.5 };
+const boxBillNet = boxBill.qty * boxBill.now * 100;
+const boxBillTotal = (boxBillNet + Math.round(boxBillNet * 0.05)) / 100;
+
+export const DESK = {
+  person: "Sara",
+  initials: "SM",
+  doneToday: 47,
+  /** Today so far: waiting for a person, checked by the team, sent back to the AI with a change. */
+  counts: [
+    { label: "Waiting", value: 4 },
+    { label: "Checked", value: 12 },
+    { label: "Changed", value: 1 },
+  ],
+  working: [
+    { title: "Matching bank lines", pct: 68 },
+    { title: "November sales report", pct: 40 },
+  ],
+  /** Waiting for a person. The first is the order the scene further down follows. */
+  waiting: [
+    { icon: "order", title: "Sales order SO-1184", sub: "Palm Crest Hospitality", amount: 3276 },
+    {
+      icon: "bill",
+      title: "Supplier bill, price changed",
+      sub: "Gulf Packaging · box price up",
+      amount: boxBillTotal,
+    },
+    { icon: "late", title: "Reminder to a late customer", sub: "Blue Reef Events · 14 days late", amount: 6250 },
+    { icon: "refund", title: "Refund asked on WhatsApp", sub: "Order 7712 · arrived damaged", amount: 189 },
+  ],
+  briefing: [
+    "Overnight I read 31 emails, 12 WhatsApp messages and 9 delivery notes.",
+    "4 things need you. Start with SO-1184: Palm Crest wants it by Thursday.",
+    "Gulf Packaging raised the box price, so I held their bill for you.",
+    "November’s sales report will be ready by 11:00.",
+  ],
+  /** Handled this week, by day: by AI and by the team. */
+  week: [
+    { day: "Mon", ai: 41, team: 9 },
+    { day: "Tue", ai: 52, team: 11 },
+    { day: "Wed", ai: 38, team: 7 },
+    { day: "Thu", ai: 57, team: 12 },
+    { day: "Fri", ai: 44, team: 8 },
+    { day: "Sat", ai: 14, team: 2 },
+    { day: "Today", ai: 47, team: 6 },
+  ],
+  inbox: [
+    { channel: "WhatsApp", text: "Where is my order 7712?", result: "Answered" },
+    { channel: "Email", text: "Invoice INV-5521", result: "Keyed in" },
+    { channel: "Email", text: "DN-4471 signed", result: "Order updated" },
+    { channel: "WhatsApp", text: "Add 10 cartons?", result: "Sent to sales" },
+  ],
+  tools: ["Tally", "Bank feed", "Email", "WhatsApp", "Price list.xlsx"],
+  done: ["Keyed in 14 supplier invoices", "Matched 52 bank lines", "Answered 9 “where is my order?” messages"],
+} as const;
 
 export const BUILD = [
   {

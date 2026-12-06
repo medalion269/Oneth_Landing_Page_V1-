@@ -1,56 +1,116 @@
 "use client";
 
-import { ArrowRight, Check, Plus } from "lucide-react";
-import SectionHeading from "@/components/SectionHeading";
-import { JOBS } from "@/lib/home";
+import { ArrowRight, CalendarDays, Check, Plus, X } from "lucide-react";
+import { JOBS, jobLabel } from "@/lib/home";
 import AnchorLink from "./AnchorLink";
 import { usePicks } from "./Picks";
 import { useReveal } from "./useReveal";
 
 /**
- * "What eats your team's week?": work every business has, as chips to tick. The ticks travel to the call form, so the
- * first call starts from the visitor's own list. Examples of work, not a list of industries served.
+ * "What eats your team's week?": work every business has, as chips to tick. Beside them (below on phones) the free
+ * call's agenda fills in as they are ticked, and the ticks travel to the call form, so the first call starts from the
+ * visitor's own list. Examples of work, not a list of industries served.
  */
 export default function Hours() {
   const root = useReveal<HTMLElement>();
-  const { picks, toggle } = usePicks();
+  const { picks, toggle, remove } = usePicks();
   const n = picks.length;
 
   return (
-    <section ref={root} id="hours" aria-labelledby="hours-title" className="relative py-20 sm:py-28 lg:pb-12">
-      <div className="container-x">
-        <SectionHeading id="hours-title" eyebrow="Where the hours go" title="What eats your team’s week?">
-          Tick the work that takes the most time. We’ll start the call with your list.
-        </SectionHeading>
+    <section ref={root} id="hours" aria-labelledby="hours-title" className="relative py-20 sm:py-28">
+      <div className="container-x grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+        <div>
+          <div data-heading>
+            <p className="eyebrow">Where the hours go</p>
+            <h2 id="hours-title" className="headline mt-3 max-w-[15ch] text-balance">
+              What eats your team’s week?
+            </h2>
+            <p className="mt-4 max-w-[32rem] text-pretty text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-muted">
+              Tick the work that takes the most time. It becomes the agenda for your call.
+            </p>
+          </div>
 
-        <ul aria-label="Back-office work" className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-2 sm:mt-12 sm:gap-2.5">
-          {JOBS.map((job) => {
-            const on = picks.includes(job.id);
-            return (
-              <li key={job.id} data-stagger>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(job.id)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14.5px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] ${
-                    on ? "border-ink bg-ink text-paper shadow-soft" : "border-line bg-paper text-ink hover:border-[#d4d3cf] hover:shadow-soft"
-                  }`}
-                >
-                  {on ? <Check size={16} strokeWidth={2.4} /> : <Plus size={16} strokeWidth={2} className="text-muted" />}
-                  {job.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+          <ul aria-label="Back-office work" className="mt-8 flex flex-wrap gap-2 sm:mt-10 sm:gap-2.5">
+            {JOBS.map((job) => {
+              const on = picks.includes(job.id);
+              return (
+                <li key={job.id} data-stagger>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(job.id)}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14.5px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] ${
+                      on ? "border-ink bg-ink text-paper shadow-soft" : "border-line bg-paper text-ink hover:border-[#d4d3cf] hover:shadow-soft"
+                    }`}
+                  >
+                    {on ? <Check size={16} strokeWidth={2.4} /> : <Plus size={16} strokeWidth={2} className="text-muted" />}
+                    {job.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-        <div data-reveal className="mt-9 flex flex-col items-center gap-4 text-center">
-          <p aria-live="polite" className="min-h-6 text-[15px] text-muted">
-            {n === 0 ? "Nothing ticked yet." : `${n} ticked. We’ll bring ideas for ${n === 1 ? "it" : "them"} to the call.`}
-          </p>
-          <AnchorLink href="#book" className={`btn ${n ? "btn-primary" : "btn-ghost"}`}>
-            Book a free call <ArrowRight size={16} strokeWidth={2} />
-          </AnchorLink>
+        <div data-reveal className="lg:sticky lg:top-28">
+          <div className="rounded-[24px] border border-line bg-paper p-5 shadow-lift sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink">
+                <CalendarDays size={18} strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[16px] font-semibold leading-6 tracking-[-0.01em]">Your free call</p>
+                <p className="text-[13.5px] text-muted">20 minutes, on a day that suits you</p>
+              </div>
+            </div>
+
+            <p className="mt-5 border-t border-line-soft pt-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-faint">What we’ll look at</p>
+            <p aria-live="polite" className="sr-only">
+              {n === 0 ? "Your call list is empty." : `Your call list has ${n} ${n === 1 ? "item" : "items"}.`}
+            </p>
+            {n === 0 ? (
+              <div className="mt-3">
+                <ul aria-hidden className="space-y-2">
+                  {[78, 62, 70].map((w, i) => (
+                    <li key={w} className="flex h-11 items-center gap-3 rounded-[14px] border border-dashed border-line px-3">
+                      <span className="grid size-6 place-items-center rounded-full bg-line-soft text-[12px] font-semibold text-faint">{i + 1}</span>
+                      <span className="h-2 rounded-full bg-line-soft" style={{ width: `${w}%` }} />
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[14px] text-muted">
+                  <span className="lg:hidden">Tick the work above to start your list.</span>
+                  <span className="hidden lg:inline">Tick the work on the left to start your list.</span>
+                </p>
+              </div>
+            ) : (
+              <>
+                <ol className="mt-3 space-y-2">
+                  {picks.map((id, i) => (
+                    <li key={id} className="agenda-in flex min-h-11 items-center gap-3 rounded-[14px] bg-line-soft py-1.5 pl-3 pr-1.5 text-[14.5px]">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-semibold text-paper tabular-nums">{i + 1}</span>
+                      <span className="min-w-0 flex-1 font-medium">{jobLabel(id)}</span>
+                      <button
+                        type="button"
+                        onClick={() => remove(id)}
+                        aria-label={`Remove ${jobLabel(id)}`}
+                        className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-paper hover:text-ink"
+                      >
+                        <X size={15} strokeWidth={2} />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 text-[14px] text-muted">
+                  {n} ticked. We’ll bring ideas for {n === 1 ? "it" : "each one"} to the call.
+                </p>
+              </>
+            )}
+
+            <AnchorLink href="#book" className={`btn mt-5 w-full ${n ? "btn-primary" : "btn-ghost"}`}>
+              Book a free call <ArrowRight size={16} strokeWidth={2} />
+            </AnchorLink>
+          </div>
         </div>
       </div>
     </section>

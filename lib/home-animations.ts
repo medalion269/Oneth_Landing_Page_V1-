@@ -77,6 +77,30 @@ export function revealAnimation(root: HTMLElement) {
 }
 
 /**
+ * The hero's desk (components/home/Desk.tsx, large screens): it starts leaning back like a laptop screen and settles
+ * flat as it scrolls up the page. Not pinned, so the page scrolls on as normal; the CSS entrance runs on its wrapper,
+ * this on the frame itself, and the markup is the flat desk.
+ */
+export function deskAnimation(root: HTMLElement) {
+  const mm = gsap.matchMedia();
+  mm.add(MEDIA.desktop, () => {
+    const desk = root.querySelector<HTMLElement>("[data-desk]");
+    if (!desk) return;
+    gsap.fromTo(
+      desk,
+      { rotationX: 18, scale: 0.9, transformOrigin: "50% 0%" },
+      {
+        rotationX: 0,
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: desk, start: "top 95%", end: "top 18%", scrub: 0.6, invalidateOnRefresh: true },
+      },
+    );
+  });
+  return mm;
+}
+
+/**
  * The order scene: 1 the email arrives, 2 its details light up, 3 the sales order fills in with its checks,
  * 4 a person approves it. The finished markup shows the approved order; this builds it up from the email.
  */
