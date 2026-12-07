@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Cable, ChartColumn, Check, FileText, Landmark, MessageCircle, Search, Sparkles, type LucideIcon } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { BUILD } from "@/lib/home";
@@ -35,6 +35,16 @@ const SPAN: Record<(typeof BUILD)[number]["icon"], string> = {
 };
 const ORDER: (typeof BUILD)[number]["icon"][] = ["doc", "message", "bank", "search", "chart", "cable"];
 
+/** Below 640px the examples are a row to swipe; only then is the row a keyboard stop (it scrolls), never on larger screens. */
+const SWIPE_MEDIA = "(max-width: 639.98px)";
+function subscribeSwipe(onChange: () => void) {
+  const mq = window.matchMedia(SWIPE_MEDIA);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+const isSwipe = () => window.matchMedia(SWIPE_MEDIA).matches;
+const notSwipe = () => false;
+
 /**
  * What we build: six kinds of work, each shown by a small example of the work itself (fictional), the way the
  * accounting-firm page's features are (docs/DECISIONS.md, L34). Described by what changes for the team, not by the
@@ -43,6 +53,7 @@ const ORDER: (typeof BUILD)[number]["icon"][] = ["doc", "message", "bank", "sear
 export default function Build() {
   const root = useReveal<HTMLElement>();
   const cards = ORDER.map((icon) => BUILD.find((b) => b.icon === icon)!);
+  const swipe = useSyncExternalStore(subscribeSwipe, isSwipe, notSwipe);
   return (
     <section ref={root} id="build" aria-labelledby="build-title" className="relative py-14 sm:py-28">
       <div className="container-x">
@@ -53,9 +64,9 @@ export default function Build() {
         {/* Phones: one row to swipe, each card most of the screen wide with the next one peeking in, instead of six tall
             cards stacked (L35). The row runs to the screen's edges and keeps its cards' shadows inside its padding. */}
         <ul
-          tabIndex={0}
+          tabIndex={swipe ? 0 : undefined}
           aria-label="Examples of what we build"
-          className="swipe-row -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden px-5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 sm:focus-visible:ring-0 lg:grid-cols-3"
+          className="swipe-row -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden px-5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 lg:grid-cols-3"
         >
           {cards.map((b) => {
             const Icon = ICONS[b.icon];
