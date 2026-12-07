@@ -71,7 +71,9 @@ const FILMS = {
 /**
  * The film loads only when it comes near the screen, plays while on it and pauses off it; a window resized across
  * 1024px swaps to the other film. With reduced motion it is never fetched and the still stays. The stills are a
- * <picture>, so each screen downloads only its own (a video poster would be fetched on both).
+ * <picture>, so each screen downloads only its own (a poster in the HTML would be fetched on both); when the film
+ * is about to load, the video also gets that same still as its poster, so a browser that blocks autoplay (as iPhones
+ * can) or paints the video before its first frame shows the still, not an empty box.
  */
 function ProofFilm() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -92,7 +94,9 @@ function ProofFilm() {
         video.pause();
         return;
       }
-      const want = (large.matches ? FILMS.large : FILMS.phone).src;
+      const film = large.matches ? FILMS.large : FILMS.phone;
+      if (video.getAttribute("poster") !== film.poster) video.poster = film.poster;
+      const want = film.src;
       if (video.dataset.film !== want) {
         video.dataset.film = want;
         video.src = want;
