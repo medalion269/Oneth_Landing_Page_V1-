@@ -1,19 +1,19 @@
 "use client";
 
 /**
- * The home page's scroll choreography (docs/DECISIONS.md, L33). Same conventions as lib/animations.ts: markup is
+ * The home page's scroll choreography (docs/DECISIONS.md, L33, L36). Same conventions as lib/animations.ts: markup is
  * always rendered in its finished state and timelines animate from earlier states, so reduced-motion visitors and
  * anyone without JavaScript see the whole page; only transforms and opacity move.
  *
- * The page is simple on purpose: sections rise in as they arrive, and one scene (a customer's order becoming a sales
- * order) plays as you scroll. It is pinned on large, tall screens and scrubbed in place everywhere else.
+ * The page is simple on purpose: sections rise in as they arrive, and one scene (a supplier's invoice becoming a bill a
+ * person approves) plays as you scroll. It is pinned on large, tall screens and scrubbed in place everywhere else.
  */
 
 import { gsap, ScrollTrigger, MEDIA } from "./animations";
 
 const $$ = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => Array.from(root.querySelectorAll<T>(sel));
 
-/** Large screens tall enough to hold the whole order scene in one screen while it plays. */
+/** Large screens tall enough to hold the whole bill scene in one screen while it plays. */
 const PIN_MEDIA = "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
 /** Everywhere else motion is allowed: phones, tablets and short laptop screens. */
 const SCRUB_MEDIA =
@@ -101,10 +101,10 @@ export function deskAnimation(root: HTMLElement) {
 }
 
 /**
- * The order scene: 1 the email arrives, 2 its details light up, 3 the sales order fills in with its checks,
- * 4 a person approves it. The finished markup shows the approved order; this builds it up from the email.
+ * The bill scene: 1 the supplier's email arrives, 2 its details light up, 3 the bill fills in with its checks,
+ * 4 a person approves it. The finished markup shows the approved bill; this builds it up from the email.
  */
-function orderTimeline(root: HTMLElement) {
+function billTimeline(root: HTMLElement) {
   const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
   const steps = (n: number) => $$(root, `[data-step-on="${n}"]`);
   const highlights = $$(root, "[data-mail] [data-hl]");
@@ -137,7 +137,7 @@ function orderTimeline(root: HTMLElement) {
       { backgroundColor: "rgba(3, 63, 254, 0.09)", boxShadow: "inset 0 0 0 1.25px rgba(3, 63, 254, 0.65)", duration: 0.5, stagger: 0.22 },
       0.3,
     );
-  // 3: the order fills in, each grey bar giving way to its value
+  // 3: the bill fills in, each grey bar giving way to its value
   tl.to(steps(3), { opacity: 1, duration: 0.3 }, 1.7)
     .to(bars, { opacity: 0, duration: 0.2, stagger: 0.16 }, 1.8)
     .to(values, { opacity: 1, duration: 0.35, stagger: 0.16 }, 1.85)
@@ -164,7 +164,7 @@ export function workflowAnimation(root: HTMLElement) {
 
   mm.add(PIN_MEDIA, () => {
     revealHeading(root);
-    const tl = orderTimeline(scene);
+    const tl = billTimeline(scene);
     ScrollTrigger.create({
       trigger: root,
       start: "top top",
@@ -179,7 +179,7 @@ export function workflowAnimation(root: HTMLElement) {
 
   mm.add(SCRUB_MEDIA, () => {
     revealHeading(root);
-    const tl = orderTimeline(scene);
+    const tl = billTimeline(scene);
     ScrollTrigger.create({ trigger: scene, start: "top 75%", end: "bottom 55%", scrub: 1, animation: tl });
   });
 

@@ -75,11 +75,11 @@ function PlanPicture() {
   return (
     <Tile>
       <p className="flex items-center gap-1.5 text-[13px] font-semibold">
-        <FileText size={14} strokeWidth={1.75} className="text-muted" /> Plan: order entry
+        <FileText size={14} strokeWidth={1.75} className="text-muted" /> Plan: supplier bills
       </p>
       <dl className="mt-2 space-y-1 text-[11.5px]">
         {[
-          ["AI", "drafts each order"],
+          ["AI", "reads each bill"],
           ["Your team", "approves it"],
           ["Price", "fixed, in AED"],
         ].map(([k, v]) => (
@@ -122,14 +122,14 @@ function RunPicture() {
   return (
     <Tile>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold">Order entry</p>
+        <p className="text-[13px] font-semibold">Supplier bills</p>
         <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-[11px] font-semibold text-ok">
           <Check size={11} strokeWidth={2.6} /> Running
         </span>
       </div>
       <p className="mt-2 flex items-center justify-between gap-2 rounded-[10px] border border-dashed border-line px-2.5 py-1.5 text-[11.5px]">
         <span className="text-muted">Next</span>
-        <span className="font-medium">Supplier bills</span>
+        <span className="font-medium">Bank matching</span>
       </p>
     </Tile>
   );

@@ -115,7 +115,7 @@ export default function BookCall() {
             Tell us where the hours go.
           </h2>
           <p className="mt-5 max-w-lg text-pretty text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-muted">
-            Bring the work that eats your team&apos;s week. We&apos;ll tell you plainly what AI can take on, and what it can&apos;t.
+            Bring the finance work that eats your team&apos;s week. We&apos;ll tell you plainly what AI can take on, and what it can&apos;t.
           </p>
         </div>
 

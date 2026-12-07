@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ListChecks, LockKeyhole, UserCheck, type LucideIcon } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
-import { PROMISES } from "@/lib/home";
+import { BILL, PROMISES, money } from "@/lib/home";
 import { useReveal } from "./useReveal";
 
 const ICONS: Record<(typeof PROMISES)[number]["icon"], LucideIcon> = { approve: UserCheck, record: ListChecks, lock: LockKeyhole };
@@ -59,13 +59,13 @@ function Switch({ on }: { on: boolean }) {
 /** You set what the AI may do on its own; the rest waits for a person. */
 function RulesPicture() {
   const rules = [
-    { text: "Repeat orders under AED 5,000", on: true },
-    { text: "Orders from new customers", on: false },
-    { text: "Any change of price", on: false },
+    { text: "Bills under AED 5,000 from known suppliers", on: true },
+    { text: "Bills from new suppliers", on: false },
+    { text: "A supplier’s new bank details", on: false },
   ];
   return (
     <div className="w-full rounded-[16px] bg-paper p-3.5 shadow-app">
-      <p className="text-[13px] font-semibold">AI may confirm on its own</p>
+      <p className="text-[13px] font-semibold">AI may enter on its own</p>
       <ul className="mt-2.5 space-y-2 text-[12px]">
         {rules.map((r) => (
           <li key={r.text} className="flex items-center justify-between gap-3">
@@ -82,13 +82,13 @@ function RulesPicture() {
 /** Every result kept with what it was based on, and who approved it. */
 function HistoryPicture() {
   const events = [
-    { time: "08:43", text: "Read Rania’s email and PO-2291", tone: "bg-accent" },
-    { time: "08:44", text: "Prices taken from their price list", tone: "bg-accent" },
+    { time: "08:43", text: "Read Omar’s email and the invoice", tone: "bg-accent" },
+    { time: "08:44", text: `Flagged: box price up from ${money(BILL.lastBoxPrice)}`, tone: "bg-warn" },
     { time: "08:51", text: "Approved by Sara", tone: "bg-ok" },
   ];
   return (
     <div className="w-full rounded-[16px] bg-paper p-3.5 shadow-app">
-      <p className="text-[13px] font-semibold">SO-1184 · history</p>
+      <p className="text-[13px] font-semibold">Bill {BILL.number} · history</p>
       <ol className="relative mt-2.5 space-y-2.5 text-[12px] before:absolute before:bottom-1.5 before:left-[3.5px] before:top-1.5 before:w-px before:bg-line">
         {events.map((e) => (
           <li key={e.text} className="relative flex items-start gap-3 pl-0">

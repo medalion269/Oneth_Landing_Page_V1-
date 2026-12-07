@@ -41,7 +41,7 @@
   }
 }
 
-/* The order scene: details in the customer's email, lit as the AI reads them (lib/home-animations.ts) */
+/* The bill scene: details in the supplier's email, lit as the AI reads them (lib/home-animations.ts) */
 .mail-hl {
   border-radius: 5px;
   padding: 1px 3px;

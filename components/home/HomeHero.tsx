@@ -15,7 +15,7 @@ const lines = [
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /**
- * The headline, one sentence and one button, then the picture of a back office run by AI and checked by a person
+ * The headline, one sentence and one button, then the picture of a business's finance work done by AI and checked by a person
  * (Desk.tsx, fictional). The copy loads in with CSS only, like the accounting-firm hero, so it never waits for the
  * page's JavaScript.
  */
@@ -35,7 +35,7 @@ export default function HomeHero() {
         <div className="mx-auto max-w-xl lg:max-w-none">
           <p className="anim-rise inline-flex h-8 items-center gap-2 rounded-full bg-accent-soft px-3 text-[13px] font-medium text-accent-ink" style={delay(60)}>
             <span aria-hidden className="live-dot size-1.5 rounded-full bg-accent" />
-            AI for your back office
+            AI for your finance work
           </p>
 
           <h1 id="hero-title" className="display mt-5 text-[clamp(2.9rem,13.2vw,4.5rem)] lg:mx-auto lg:mt-6 lg:max-w-5xl lg:text-[clamp(2.6rem,min(7vw,10svh),6rem)]">
@@ -57,7 +57,7 @@ export default function HomeHero() {
             className="anim-rise mt-5 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-muted lg:mx-auto lg:mt-6 lg:max-w-[44rem] lg:text-[clamp(1.05rem,1.35vw,1.25rem)]"
             style={delay(520)}
           >
-            We find the repetitive work that eats your team&apos;s week, build AI that does it, and keep a person in charge of what matters.
+            We build AI that does your repetitive finance work, from bills and payments to the month-end, and keep a person in charge of what matters.
           </p>
 
           <div className="anim-rise mt-7 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-5 lg:mt-8 lg:justify-center lg:gap-3" style={delay(660)}>
@@ -73,7 +73,7 @@ export default function HomeHero() {
           </div>
 
           <ul className="anim-rise mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[14px] text-muted lg:hidden" style={delay(780)}>
-            {["20 minutes", "No cost", "Any industry"].map((t) => (
+            {["20 minutes", "No cost", "Any business"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
                 <Check size={15} strokeWidth={2.2} className="text-accent" />
                 {t}

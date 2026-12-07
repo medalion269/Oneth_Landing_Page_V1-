@@ -5,7 +5,7 @@
  * robots.txt, the sitemap and the structured data all use it. The project's *.vercel.app address serves the same
  * pages; the canonical tag points search engines back here.
  *
- * Two pages (L33): the home page sells AI for the back office of any business; the page for UAE accounting firms
+ * Two pages (L33, L36): the home page sells AI for the finance work of any business; the page for UAE accounting firms
  * (the oneth product, as it was the home page until 5 Dec 2026) lives at /accounting-firms, unchanged.
  */
 export const SITE_URL = "https://www.oneth.ai";
@@ -16,14 +16,14 @@ export const ORG_ID = `${SITE_URL}/#organization`;
 /* ---------------------------------- Home ---------------------------------- */
 
 /** The search result's title: what it is and "UAE" first, the name last. */
-export const SEARCH_TITLE = "AI for the back office of UAE businesses · oneth";
+export const SEARCH_TITLE = "AI for the finance work of UAE businesses · oneth";
 
 /** The page's own line, kept for link previews (WhatsApp, LinkedIn, X). */
 export const SHARE_TITLE = "oneth · Grow the business. Not the headcount.";
 
 /** About 155 characters, so search results show all of it. */
 export const DESCRIPTION =
-  "oneth builds and runs AI that takes repetitive back-office work off your team: documents, payments, reports and replies. A person approves what matters.";
+  "oneth builds and runs AI that takes repetitive finance work off your team: bills, payments, the bank and month-end reports. A person approves what matters.";
 
 /**
  * The intro call on Calendly (20 minutes). Until a separate intro event exists, the pilot call's link is used; set

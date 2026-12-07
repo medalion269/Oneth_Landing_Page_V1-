@@ -15,7 +15,7 @@ import Workflow from "@/components/home/Workflow";
 import "@/components/home/home.css";
 
 /**
- * oneth.ai: AI for the back office of any business (docs/DECISIONS.md, L33). One ask, a free 20-minute call, repeated
+ * oneth.ai: AI for the finance work of any business (docs/DECISIONS.md, L33, L36). One ask, a free 20-minute call, repeated
  * down the page. The page for UAE accounting firms that was here until 5 Dec 2026 lives at /accounting-firms.
  * Its metadata is the root layout's (lib/site.ts).
  */

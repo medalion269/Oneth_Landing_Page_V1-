@@ -1,9 +1,10 @@
 /**
- * The home page's words and its one worked example (docs/DECISIONS.md, L33). Plain data, so the form's validation
+ * The home page's words and its one worked example (docs/DECISIONS.md, L33, L36). Plain data, so the form's validation
  * (lib/validation.ts, on the server too) and the page read the same list of jobs.
  *
  * Copy rules (HANDOFF.md): no em or en dashes, no hype, no testimonials or statistics, fictional companies only.
- * The jobs are examples of work every business has, not a list of industries served.
+ * The page is about the finance side of a business, whatever the business sells: the jobs are finance work every
+ * business has, not a list of industries served.
  */
 
 /** The top bar's and the footer's links, to the page's sections. */
@@ -14,35 +15,75 @@ export const NAV_LINKS = [
   { href: "#questions", label: "Questions" },
 ] as const;
 
-/** "What eats your team's week?": the visitor ticks these, and the ticks travel with the call request. */
+/**
+ * "What eats your team's week?": the visitor ticks these, and the ticks travel with the call request. An even number,
+ * so the phone's two-column checklist ends on a full row.
+ */
 export const JOBS = [
-  { id: "invoices", label: "Keying in invoices and bills" },
+  { id: "bills", label: "Keying in supplier bills" },
   { id: "bank", label: "Matching payments to the bank" },
   { id: "chasing", label: "Chasing customers who owe you" },
-  { id: "copying", label: "Copying data between systems" },
+  { id: "invoicing", label: "Sending sales invoices" },
   { id: "reports", label: "Month-end reports" },
-  { id: "questions", label: "Answering the same questions" },
-  { id: "orders", label: "Quotes and orders" },
-  { id: "shipping", label: "Delivery and shipping papers" },
+  { id: "paying", label: "Preparing supplier payments" },
   { id: "expenses", label: "Receipts and petty cash" },
+  { id: "claims", label: "Staff expense claims" },
   { id: "vat", label: "VAT records" },
-  { id: "inbox", label: "Sorting email and WhatsApp" },
-  { id: "staff", label: "Timesheets and staff requests" },
+  { id: "statements", label: "Checking supplier statements" },
+  { id: "copying", label: "Copying figures into your books" },
+  { id: "questions", label: "Questions about payments" },
 ] as const;
 
 export type JobId = (typeof JOBS)[number]["id"];
 export const JOB_IDS = JOBS.map((j) => j.id) as readonly JobId[];
 export const jobLabel = (id: JobId) => JOBS.find((j) => j.id === id)?.label ?? id;
 
+export const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /* ------------------------------------------------------------------ */
-/* The hero's picture: one morning in a fictional trading company's    */
-/* back office, run by AI and checked by Sara (components/home/Desk).  */
+/* One workflow, start to finish: a supplier emails a tax invoice and  */
+/* it becomes a bill that a person approves. Fictional; the amounts    */
+/* and VAT (5%) are worked out here once, and the hero, the scene and  */
+/* the promises all read them.                                         */
 /* ------------------------------------------------------------------ */
 
-/** Gulf Packaging raised the box price from 52.00 to 55.50: 50 cartons plus 5% VAT. */
-const boxBill = { qty: 50, now: 55.5 };
-const boxBillNet = boxBill.qty * boxBill.now * 100;
-const boxBillTotal = (boxBillNet + Math.round(boxBillNet * 0.05)) / 100;
+const fils = (aed: number) => Math.round(aed * 100);
+
+/** Crescent Trading LLC (Sara's company) buys packaging from Gulf Packaging, who raised the box price from 52.00. */
+export const BILL_EMAIL = {
+  from: "Omar Saleh",
+  company: "Gulf Packaging",
+  subject: "Invoice GP-7731",
+  attachment: "GP-7731.pdf",
+};
+
+export const BILL_LINES = [
+  { item: "Takeaway box, 750 ml", qty: 50, unit: "ctn", price: 55.5 },
+  { item: "Paper napkins, 2-ply", qty: 20, unit: "ctn", price: 38 },
+].map((l) => ({ ...l, total: (l.qty * fils(l.price)) / 100 }));
+
+const subtotalFils = BILL_LINES.reduce((s, l) => s + fils(l.total), 0);
+const vatFils = Math.round(subtotalFils * 0.05);
+
+export const BILL = {
+  number: "GP-7731",
+  supplier: "Gulf Packaging Trading LLC",
+  supplierTrn: "100 4821 7730 0003",
+  buyer: "Crescent Trading LLC",
+  invoiceDate: "3 Dec 2026",
+  due: "2 Jan",
+  account: "5010 Packaging",
+  /** The box price on their last bill; the new one is BILL_LINES[0].price. */
+  lastBoxPrice: 52,
+  subtotal: subtotalFils / 100,
+  vat: vatFils / 100,
+  total: (subtotalFils + vatFils) / 100,
+};
+
+/* ------------------------------------------------------------------ */
+/* The hero's picture: one morning of a fictional trading company's    */
+/* finance work, done by AI and checked by Sara (components/home/Desk).*/
+/* ------------------------------------------------------------------ */
 
 export const DESK = {
   person: "Sara",
@@ -56,25 +97,20 @@ export const DESK = {
   ],
   working: [
     { title: "Matching bank lines", pct: 68 },
-    { title: "November sales report", pct: 40 },
+    { title: "November accounts", pct: 40 },
   ],
-  /** Waiting for a person. The first is the order the scene further down follows. */
+  /** Waiting for a person. The first is the bill the scene further down follows. Payments are prepared, not made. */
   waiting: [
-    { icon: "order", title: "Sales order SO-1184", sub: "Palm Crest Hospitality", amount: 3276 },
-    {
-      icon: "bill",
-      title: "Supplier bill, price changed",
-      sub: "Gulf Packaging · box price up",
-      amount: boxBillTotal,
-    },
+    { icon: "bill", title: "Supplier bill, price changed", sub: "Gulf Packaging · box price up", amount: BILL.total },
     { icon: "late", title: "Reminder to a late customer", sub: "Blue Reef Events · 14 days late", amount: 6250 },
-    { icon: "refund", title: "Refund asked on WhatsApp", sub: "Order 7712 · arrived damaged", amount: 189 },
+    { icon: "pay", title: "Supplier payments to approve", sub: "6 bills due this week", amount: 24860.5 },
+    { icon: "receipt", title: "Card payment, no receipt", sub: "Card ending 4021 · 3 Dec", amount: 1149 },
   ],
   briefing: [
-    "Overnight I read 31 emails, 12 WhatsApp messages and 9 delivery notes.",
-    "4 things need you. Start with SO-1184: Palm Crest wants it by Thursday.",
-    "Gulf Packaging raised the box price, so I held their bill for you.",
-    "November’s sales report will be ready by 11:00.",
+    "Overnight I read 23 supplier invoices, 9 receipts and 52 new bank lines.",
+    "4 things need you. Start with Gulf Packaging: their box price went up.",
+    `Blue Reef Events is 14 days late on AED ${money(6250)}, so I drafted a reminder.`,
+    "November’s management accounts will be ready by 11:00.",
   ],
   /** Handled this week, by day: by AI and by the team. */
   week: [
@@ -87,19 +123,19 @@ export const DESK = {
     { day: "Today", ai: 47, team: 6 },
   ],
   inbox: [
-    { channel: "WhatsApp", text: "Where is my order 7712?", result: "Answered" },
+    { channel: "WhatsApp", text: "Payment received?", result: "Answered" },
     { channel: "Email", text: "Invoice INV-5521", result: "Keyed in" },
-    { channel: "Email", text: "DN-4471 signed", result: "Order updated" },
-    { channel: "WhatsApp", text: "Add 10 cartons?", result: "Sent to sales" },
+    { channel: "Email", text: "Remittance, Palm Crest", result: "Matched" },
+    { channel: "WhatsApp", text: "Taxi receipt, 3 Dec", result: "Keyed in" },
   ],
-  tools: ["Tally", "Bank feed", "Email", "WhatsApp", "Price list.xlsx"],
+  tools: ["Tally", "Bank feed", "Email", "WhatsApp", "Budget.xlsx"],
 } as const;
 
 export const BUILD = [
   {
     icon: "doc",
-    title: "Documents, read and keyed in",
-    body: "Invoices, receipts, delivery notes and orders, read and entered where they belong. Anything unclear goes to a person.",
+    title: "Bills and receipts, read and entered",
+    body: "Supplier invoices, receipts and credit notes read, checked for VAT and entered where they belong. Anything unclear goes to a person.",
   },
   {
     icon: "bank",
@@ -109,12 +145,12 @@ export const BUILD = [
   {
     icon: "chart",
     title: "Reports, ready when you need them",
-    body: "Month-end figures and the reports your team builds by hand today, pulled together from your own systems.",
+    body: "Month-end figures, management accounts and the reports your team builds by hand today, pulled together from your own books.",
   },
   {
     icon: "message",
-    title: "Messages, sorted and answered",
-    body: "Email and WhatsApp read and sent to the right person, with replies drafted for the routine ones.",
+    title: "Payment questions, answered",
+    body: "Customers and suppliers asking whether you've paid or been paid get an answer from your own records, drafted for a person to send.",
   },
   {
     icon: "search",
@@ -124,14 +160,14 @@ export const BUILD = [
   {
     icon: "cable",
     title: "Your tools, talking to each other",
-    body: "Excel, Tally, Zoho Books, Xero, your bank and your inbox connected, so nobody copies data by hand.",
+    body: "Excel, Tally, Zoho Books, Xero, your bank and your inbox connected, so nobody copies figures by hand.",
   },
 ] as const;
 
 export const STEPS = [
   {
     title: "A free 20-minute call",
-    body: "Tell us where the hours go. We tell you plainly what AI can take on, and what it can't.",
+    body: "Tell us which finance work takes the hours. We tell you plainly what AI can take on, and what it can't.",
   },
   {
     title: "We map one workflow",
@@ -171,6 +207,14 @@ export const FAQS = [
     a: "The call is free. Once we've mapped a workflow, you get a fixed price in AED to build it and a monthly fee to keep it running. You know both before you decide.",
   },
   {
+    q: "Which businesses do you work with?",
+    a: "Any business, whatever it sells. We take on the finance side: bills, invoices, payments, the bank, VAT records and the month-end. Finance is all we do; we also built oneth for accounting firms.",
+  },
+  {
+    q: "Do you replace our accountant?",
+    a: "No. We take the repetitive work off whoever does your accounts today, your own team or your accountant. Filing your VAT returns stays with you or your tax agent.",
+  },
+  {
     q: "How long until something is running?",
     a: "It depends on the workflow, so the plan tells you before you commit. We start with one workflow, so you see it working before you take on more.",
   },
@@ -179,49 +223,11 @@ export const FAQS = [
     a: "No. We build it and look after it. Your team shows us how the work is done today and checks the results.",
   },
   {
-    q: "Our work lives in Excel, email and WhatsApp. Is that a problem?",
-    a: "No. That's where most back-office work lives. We work with what you have: Excel, email, WhatsApp, Tally, Zoho Books, Xero or your own software.",
+    q: "Our books live in Excel, email and WhatsApp. Is that a problem?",
+    a: "No. That's where a lot of finance work lives. We work with what you have: Excel, email, WhatsApp, Tally, Zoho Books, Xero or your own software.",
   },
   {
     q: "What if the AI gets something wrong?",
     a: "It will sometimes, like anyone new to the job. That's why it starts alongside your team, a person approves what matters, and you see what it got right before it does more.",
   },
-  {
-    q: "Which businesses do you work with?",
-    a: "Any business where people spend hours on repetitive back-office work, whatever the industry. Finance work is where we started: we built oneth for accounting firms.",
-  },
 ] as const;
-
-/* ------------------------------------------------------------------ */
-/* One workflow, start to finish: a customer's order email becomes a   */
-/* sales order. Fictional; amounts and VAT (5%) are worked out here.   */
-/* ------------------------------------------------------------------ */
-
-const fils = (aed: number) => Math.round(aed * 100);
-
-export const ORDER_EMAIL = {
-  from: "Rania Haddad",
-  company: "Palm Crest Hospitality",
-  subject: "Order for Thursday",
-  attachment: "PO-2291.pdf",
-};
-
-export const ORDER_LINES = [
-  { item: "Paper napkins, 2-ply", qty: 40, unit: "ctn", price: 38 },
-  { item: "Takeaway box, 750 ml", qty: 25, unit: "ctn", price: 64 },
-].map((l) => ({ ...l, total: (l.qty * fils(l.price)) / 100 }));
-
-const subtotalFils = ORDER_LINES.reduce((s, l) => s + fils(l.total), 0);
-const vatFils = Math.round(subtotalFils * 0.05);
-
-export const ORDER = {
-  number: "SO-1184",
-  po: "PO-2291",
-  deliverTo: "Al Quoz kitchen",
-  deliverBy: "Thursday",
-  subtotal: subtotalFils / 100,
-  vat: vatFils / 100,
-  total: (subtotalFils + vatFils) / 100,
-};
-
-export const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

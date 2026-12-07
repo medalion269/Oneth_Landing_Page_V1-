@@ -7,9 +7,9 @@ import { usePicks } from "./Picks";
 import { useReveal } from "./useReveal";
 
 /**
- * "What eats your team's week?": work every business has, as chips to tick. Beside them (below on phones) the free
+ * "What eats your team's week?": finance work every business has, as chips to tick. Beside them (below on phones) the free
  * call's agenda fills in as they are ticked, and the ticks travel to the call form, so the first call starts from the
- * visitor's own list. Examples of work, not a list of industries served.
+ * visitor's own list. Examples of finance work, not a list of industries served.
  */
 export default function Hours() {
   const root = useReveal<HTMLElement>();
@@ -26,12 +26,12 @@ export default function Hours() {
               What eats your team’s week?
             </h2>
             <p className="mt-4 max-w-[32rem] text-pretty text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-muted">
-              Tick the work that takes the most time. It becomes the agenda for your call.
+              Tick the finance work that takes the most time. It becomes the agenda for your call.
             </p>
           </div>
 
           {/* Phones: a two-column checklist, so eleven jobs take six short rows, not eleven full-width pills (L35) */}
-          <ul aria-label="Back-office work" className="mt-7 grid grid-cols-2 gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-2.5">
+          <ul aria-label="Finance work" className="mt-7 grid grid-cols-2 gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-2.5">
             {JOBS.map((job) => {
               const on = picks.includes(job.id);
               return (

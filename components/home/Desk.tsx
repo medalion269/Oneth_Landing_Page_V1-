@@ -5,6 +5,7 @@ import {
   Bell,
   ChartColumn,
   Clock,
+  CreditCard,
   FileText,
   Inbox,
   Landmark,
@@ -14,9 +15,7 @@ import {
   ReceiptText,
   Search,
   Settings,
-  ShoppingCart,
   Sparkles,
-  Undo2,
   type LucideIcon,
 } from "lucide-react";
 import { AppCard, Chip, ICON, ICON_SM, ListRow } from "@/components/app/ui";
@@ -26,8 +25,8 @@ import { deskAnimation } from "@/lib/home-animations";
 import { DESK, money } from "@/lib/home";
 
 /**
- * The hero's picture (docs/DECISIONS.md, L34): one morning in a fictional trading company's back office, run by AI and
- * checked by Sara, drawn in the oneth app's look (components/app/ui.tsx). It is an example of what we build, not a
+ * The hero's picture (docs/DECISIONS.md, L34, L36): one morning of a fictional trading company's finance work, done by AI
+ * and checked by Sara, drawn in the oneth app's look (components/app/ui.tsx). It is an example of what we build, not a
  * product a customer receives as is, and says so under it. Large screens get the whole desk, drawn at 1280 x 850 and
  * scaled to fit, leaning back and settling flat as the page scrolls (lib/home-animations.ts); phones and tablets get
  * their own layout at full size, not a shrunken desk.
@@ -43,7 +42,7 @@ export default function Desk() {
     { scope: root },
   );
 
-  const label = `An example morning in a trading company's back office, with fictional data. Done by AI today: ${DESK.doneToday} tasks. Waiting for Sara: ${DESK.waiting
+  const label = `An example morning of a trading company's finance work, with fictional data. Done by AI today: ${DESK.doneToday} tasks. Waiting for Sara: ${DESK.waiting
     .map((w) => `${w.title}, ${w.sub}, AED ${money(w.amount)}`)
     .join("; ")}.`;
 
@@ -52,7 +51,7 @@ export default function Desk() {
       <div className="hidden lg:block">
         <div className="desk-stage">
           <div data-desk role="img" aria-label={label} className="overflow-hidden rounded-[22px] border border-line bg-canvas shadow-float">
-            {/* The box keeps the desk's shape before Scaled measures it, so the page below never moves (the order scene's pin is measured from it) */}
+            {/* The box keeps the desk's shape before Scaled measures it, so the page below never moves (the bill scene's pin is measured from it) */}
             <Scaled width={1280} height={850} className="aspect-[1280/850]">
               <DeskScreen />
             </Scaled>
@@ -74,7 +73,7 @@ export default function Desk() {
 const RAIL: { label: string; icon: LucideIcon; badge?: number }[] = [
   { label: "Overview", icon: LayoutGrid },
   { label: "Inbox", icon: Inbox, badge: 4 },
-  { label: "Orders", icon: ShoppingCart },
+  { label: "Bills", icon: ReceiptText },
   { label: "Payments", icon: Landmark },
   { label: "Documents", icon: FileText },
   { label: "Reports", icon: ChartColumn },
@@ -82,10 +81,10 @@ const RAIL: { label: string; icon: LucideIcon; badge?: number }[] = [
 ];
 
 const WAIT_ICON: Record<(typeof DESK.waiting)[number]["icon"], LucideIcon> = {
-  order: ShoppingCart,
   bill: ReceiptText,
   late: Clock,
-  refund: Undo2,
+  pay: Landmark,
+  receipt: CreditCard,
 };
 
 function DeskScreen() {
@@ -112,7 +111,7 @@ function DeskScreen() {
           <div className="flex items-center gap-2">
             <span className="flex h-10 w-72 items-center gap-2 rounded-full bg-paper px-4 text-[14px] text-faint shadow-app">
               <Search {...ICON} className="shrink-0" />
-              Search orders, bills and messages
+              Search bills and payments
             </span>
             <span className="inline-flex h-10 items-center gap-2 rounded-full bg-accent-soft px-4 text-[14px] font-semibold text-accent-ink">
               <span className="live-dot size-2 rounded-full bg-accent" />
@@ -252,7 +251,7 @@ function InboxCard() {
                 <span className="block truncate text-[13.5px] font-semibold leading-5">{m.text}</span>
                 <span className="block text-[12px] leading-4 text-muted">{m.channel}</span>
               </span>
-              <Chip tone={m.result === "Sent to sales" ? "neutral" : "done"} size="sm">
+              <Chip tone="done" size="sm">
                 {m.result}
               </Chip>
             </li>

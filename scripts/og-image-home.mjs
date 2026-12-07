@@ -1,5 +1,5 @@
 // Renders the home page's share picture, app/opengraph-image.png (1200 x 630), from the page's own fonts, tokens, logo
-// and hero line (docs/DECISIONS.md, L29, L33). Re-run it when the hero line changes, then rebuild. The accounting-firm
+// and hero line (docs/DECISIONS.md, L29, L33, L36). Re-run it when the hero line changes, then rebuild. The accounting-firm
 // page's picture is made by scripts/og-image.mjs.
 //
 //   cd landing
@@ -17,8 +17,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_DIR || "../../frontend/node_
 const OUT = process.argv[2] ?? fileURLToPath(new URL("../app/opengraph-image.png", import.meta.url));
 const BASE = process.argv[3] ?? "http://127.0.0.1:3210";
 
-// The hero's desk (components/home/Desk.tsx, lib/home.ts DESK): Sara's morning, what waits for her, and the report
-// in progress.
+// The hero's desk (components/home/Desk.tsx, lib/home.ts DESK): Sara's morning, what waits for her, and the month-end
+// accounts in progress. Keep the rows' amounts in step with lib/home.ts.
 const card = ({ wordmark, mark, lines, chip }) => `
 <div class="glow"></div>
 <div class="left">
@@ -26,7 +26,7 @@ const card = ({ wordmark, mark, lines, chip }) => `
   <div class="mid">
     <p class="chip-accent"><span class="dot"></span>${chip}</p>
     <h1 class="display">${lines.map((l, i) => `<span class="${i ? "muted" : ""}">${l}</span>`).join("")}</h1>
-    <p class="sub">AI that does your back office's repetitive work. A person approves what matters.</p>
+    <p class="sub">AI that does your repetitive finance work. A person approves what matters.</p>
   </div>
   <p class="foot">Free 20-minute call <span class="sep">·</span> oneth.ai</p>
 </div>
@@ -35,14 +35,14 @@ const card = ({ wordmark, mark, lines, chip }) => `
   <div class="panel">
     <div class="lab"><span>Waiting for you</span><span class="warn">4 to approve</span></div>
     ${[
-      ["Sales order SO-1184", "Palm Crest Hospitality", "3,276.00"],
-      ["Supplier bill, price changed", "Gulf Packaging · box price up", "2,913.75"],
+      ["Supplier bill, price changed", "Gulf Packaging · box price up", "3,711.75"],
       ["Reminder to a late customer", "Blue Reef Events · 14 days late", "6,250.00"],
+      ["Supplier payments to approve", "6 bills due this week", "24,860.50"],
     ]
       .map(([t, s, a]) => `<div class="tile"><span class="txt"><b>${t}</b><em>${s}</em></span><span class="amt">AED ${a}</span></div>`)
       .join("")}
   </div>
-  <div class="panel work"><div class="tile"><span class="txt"><b>November sales report</b><span class="bar"><b></b></span></span><span class="acc">40%</span></div></div>
+  <div class="panel work"><div class="tile"><span class="txt"><b>November management accounts</b><span class="bar"><b></b></span></span><span class="acc">40%</span></div></div>
 </div>`;
 
 const css = `

@@ -16,7 +16,7 @@ export default function HomeFooter() {
           <div>
             <Wordmark className="h-[28px]" />
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
-              We build and run AI for the back office of growing businesses, with a person approving what matters.
+              We build and run AI for the finance work of growing businesses, with a person approving what matters.
             </p>
           </div>
           <nav aria-label="Footer">

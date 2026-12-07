@@ -28,7 +28,7 @@ export default function Proof() {
           </h2>
           <p className="mt-5 max-w-md text-pretty text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-muted">
             <Brand className="font-medium text-ink" /> for accounting firms reads invoices, reconciles bank statements and prepares VAT returns, and
-            accountants approve every decision. It&apos;s the same way of working we bring to your business.
+            accountants approve every decision. It&apos;s the same way of working we bring to your finance work.
           </p>
           <ul className="mt-6 space-y-2.5 text-[15px]">
             {["Reads the documents, proposes every entry", "A person approves or changes each one", "Every decision kept with its reason"].map((t) => (

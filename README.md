@@ -1,8 +1,8 @@
 # oneth landing page (oneth.ai)
 
-The public site for oneth. Two pages (`../docs/DECISIONS.md`, L33):
+The public site for oneth. Two pages (`../docs/DECISIONS.md`, L33, L36):
 
-- **`/`**: AI for the back office of any business. One ask, a free 20-minute call: a short form, then Calendly.
+- **`/`**: AI for the finance work of any business (bills, payments, the bank, VAT records, the month-end). One ask, a free 20-minute call: a short form, then Calendly.
 - **`/accounting-firms`**: oneth for UAE accounting and bookkeeping firms, the home page until 5 Dec 2026, kept
   unchanged, for pilot applications and waitlist signups (git tag `landing-v1-accounting-firms` is that page as it was live).
 
@@ -121,12 +121,12 @@ app/
   not-found.tsx         the 404 page (status 404, noindex)
   globals.css           design tokens, CSS entrance animations, hero starting pose
   api/apply/route.ts    submission endpoint
-components/home/         the home page (L33, L34; phones tidied in L35)
+components/home/         the home page (L33, L34; phones tidied in L35; finance work only since L36)
   HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, then the desk
-  Desk.tsx              the hero's picture: a back office run by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own one-card layout on phones
+  Desk.tsx              the hero's picture: a trading company's finance work done by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own one-card layout on phones
   Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick (a two-column checklist on phones), filling the free call's agenda; the ticks travel to the form
-  Workflow.tsx          the one pinned scene: an order email (and its printed PO) becomes a sales order that a person approves
-  Build.tsx             what we build: a bento of small examples of the work; on phones one row to swipe
+  Workflow.tsx          the one pinned scene: a supplier's email (and its printed tax invoice) becomes a bill that a person approves, with a price rise flagged
+  Build.tsx             what we build: a bento of small examples of finance work; on phones one row to swipe
   Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (its Overview, large; on phones the film from its first close-up, public/proof-film-poster.jpg), trust (each promise shown), questions
   BookCall.tsx          the call form, then the Calendly window; "Open the calendar" books without the form
   MobileCta.tsx, HomeFooter.tsx, home.css  the phone bottom bar; the footer (the dunes); the page's own CSS
@@ -155,7 +155,7 @@ components/            the accounting-firm page and the shared parts
   Brand.tsx             the oneth name, wordmark and icon (shared with the app)
 lib/
   animations.ts         every scroll timeline of the accounting-firm page, one function per section
-  home-animations.ts    the home page's reveals, the desk's lean and its order scene
+  home-animations.ts    the home page's reveals, the desk's lean and its bill scene
   home.ts               the home page's words, jobs and its worked example (amounts and VAT in code)
   app-url.ts            where the "Sign in" links point
   capacity.ts           the calculator's arithmetic (whole minutes and dirhams, no DOM)

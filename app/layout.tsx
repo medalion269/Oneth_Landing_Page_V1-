@@ -51,7 +51,7 @@ const jsonLd = {
       url: SITE_URL,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-icon.png`, width: 180, height: 180 },
       description:
-        "oneth builds and runs AI for the back office of businesses in the UAE, with a person approving what matters. It also makes oneth for accounting firms.",
+        "oneth builds and runs AI for the finance work of businesses in the UAE, with a person approving what matters. It also makes oneth for accounting firms.",
       areaServed: { "@type": "Country", name: "United Arab Emirates" },
     },
     {
