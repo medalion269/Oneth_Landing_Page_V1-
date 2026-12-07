@@ -3,18 +3,15 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-import { OverviewGrid } from "@/components/AccountingDashboard";
 import Brand from "@/components/Brand";
-import { AppFrame } from "@/components/app/ui";
-import { Scaled } from "@/components/hero-app/Scaled";
 import { FIRMS_PATH } from "@/lib/site";
 import { useReveal } from "./useReveal";
 
 /**
- * Proof without testimonials: our own product (docs/DECISIONS.md, L34). Large screens show oneth for accounting
- * firms itself, its Overview as the accounting-firm page draws it (AppFrame and OverviewGrid, fictional data), large
- * and running off the right edge of the page; phones play the film the accounting-firm page plays (public/hero-film.mp4).
- * Then a link to that page.
+ * Proof without testimonials: our own product (docs/DECISIONS.md, L34, L37). A silent film of oneth for accounting
+ * firms at work (fictional data): on phones the accounting-firm page's own film (public/hero-film.mp4), and from 1024px
+ * a 4:3 cut of it made for this column (public/proof-film-desktop.mp4, landing/proof-film/, kept local). Then a link
+ * to that page.
  */
 export default function Proof() {
   const root = useReveal<HTMLElement>();
@@ -48,25 +45,10 @@ export default function Proof() {
           </Link>
         </div>
 
-        {/* The frame is as wide as the clamp below, 1440 x 900 in shape (plus its border); the column takes its height, so the
-            next section always starts below it */}
-        <div data-reveal className="relative hidden h-[calc(clamp(1060px,86vw,1240px)*0.625+2px)] lg:block">
-          <div
-            role="img"
-            aria-label="The Overview of oneth for accounting firms, with fictional data: today's tasks, the decisions that need a person, the daily briefing, decisions this week, periods ready for sign-off and VAT deadlines."
-            className="absolute left-0 top-0 w-[clamp(1060px,86vw,1240px)] overflow-hidden rounded-[22px] border border-line bg-canvas shadow-float"
-          >
-            <Scaled width={1440} height={900} className="aspect-[1440/900]">
-              <div className="h-[900px] w-[1440px]">
-                <AppFrame section="overview" title="Overview" badge={14}>
-                  <OverviewGrid />
-                </AppFrame>
-              </div>
-            </Scaled>
-          </div>
-        </div>
-
-        <div data-reveal className="mx-auto w-full max-w-[440px] overflow-hidden rounded-app-card border border-line bg-canvas shadow-lift lg:hidden">
+        <div
+          data-reveal
+          className="relative mx-auto w-full max-w-[440px] overflow-hidden rounded-app-card border border-line bg-canvas shadow-lift lg:max-w-none lg:rounded-[22px] lg:shadow-float"
+        >
           <ProofFilm />
         </div>
       </div>
@@ -75,50 +57,89 @@ export default function Proof() {
 }
 
 /**
- * Phones (L35): the film's first two seconds are the whole dashboard, too small to read at this size, so it starts at
- * 2.5 s, the first close-up; it loops from the beginning. Its still is that same frame, so nothing jumps when it starts
- * playing, and it is what a phone that blocks autoplay shows.
+ * Which film and still, by width. Phones (L35): the accounting-firm page's film starts at 2.5 s, its first close-up (its
+ * first two seconds are the whole dashboard, too small to read at that size), cropped to 8:9 like that page's (L20),
+ * and loops from the beginning. From 1024px (L37): the 4:3 cut, whose first frame is Today and Needs you, readable at
+ * this column's width (579 to 717px). Each still is that film's first frame shown, so nothing jumps when it plays.
  */
-const SRC = "/hero-film.mp4#t=2.5";
-const POSTER = "/proof-film-poster.jpg";
+const LARGE = "(min-width: 1024px)";
+const FILMS = {
+  phone: { src: "/hero-film.mp4#t=2.5", poster: "/proof-film-poster.jpg" },
+  large: { src: "/proof-film-desktop.mp4", poster: "/proof-film-desktop-poster.jpg" },
+};
 
 /**
- * The film of the oneth app (fictional data), cropped like the accounting-firm hero's (HeroFilm.tsx, L20). It loads
- * only when it comes near the screen and plays while on it; with reduced motion it stays the still.
+ * The film loads only when it comes near the screen, plays while on it and pauses off it; a window resized across
+ * 1024px swaps to the other film. With reduced motion it is never fetched and the still stays. The stills are a
+ * <picture>, so each screen downloads only its own (a video poster would be fetched on both).
  */
 function ProofFilm() {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
-    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!video) return;
+    const large = window.matchMedia(LARGE);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     video.muted = true; // iOS checks the property before it allows autoplay
+    let visible = false;
+
+    const update = () => {
+      if (reduced.matches) {
+        video.pause();
+        return;
+      }
+      if (!visible) {
+        video.pause();
+        return;
+      }
+      const want = (large.matches ? FILMS.large : FILMS.phone).src;
+      if (video.dataset.film !== want) {
+        video.dataset.film = want;
+        video.src = want;
+        video.load();
+      }
+      video.play().catch(() => {});
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          if (!video.currentSrc) {
-            video.src = SRC;
-            video.load();
-          }
-          video.play().catch(() => {});
-        } else video.pause();
+        visible = entry.isIntersecting;
+        update();
       },
       { rootMargin: "200px 0px", threshold: 0.2 },
     );
     io.observe(video);
-    return () => io.disconnect();
+    large.addEventListener("change", update);
+    reduced.addEventListener("change", update);
+    return () => {
+      io.disconnect();
+      large.removeEventListener("change", update);
+      reduced.removeEventListener("change", update);
+    };
   }, []);
 
   return (
-    <video
-      ref={ref}
-      poster={POSTER}
-      muted
-      loop
-      playsInline
-      preload="none"
-      disablePictureInPicture
-      aria-label="A short silent film of the oneth app for accounting firms, with fictional data: oneth reads a supplier invoice and a person approves it, a client answers a question from their phone, a payment is matched to its bill and the month's checklist clears."
-      className="block aspect-[8/9] w-full object-cover object-[50%_81.5%]"
-    />
+    <div className="relative aspect-[8/9] lg:aspect-[4/3]">
+      <picture>
+        <source media={LARGE} srcSet={FILMS.large.poster} />
+        <img
+          src={FILMS.phone.poster}
+          alt=""
+          decoding="async"
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover object-[50%_81.5%] lg:object-center"
+        />
+      </picture>
+      <video
+        ref={ref}
+        muted
+        loop
+        playsInline
+        preload="none"
+        disablePictureInPicture
+        aria-label="A short silent film of the oneth app for accounting firms, with fictional data: oneth reads a supplier invoice and a person approves it, a client answers a question from their phone, a payment is matched to its bill and the month's checklist clears."
+        className="absolute inset-0 size-full object-cover object-[50%_81.5%] lg:object-center"
+      />
+    </div>
   );
 }
