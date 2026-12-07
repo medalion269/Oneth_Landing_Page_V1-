@@ -121,13 +121,13 @@ app/
   not-found.tsx         the 404 page (status 404, noindex)
   globals.css           design tokens, CSS entrance animations, hero starting pose
   api/apply/route.ts    submission endpoint
-components/home/         the home page (L33, L34)
+components/home/         the home page (L33, L34; phones tidied in L35)
   HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, then the desk
-  Desk.tsx              the hero's picture: a back office run by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own layout on phones
-  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick, filling the free call's agenda; the ticks travel to the form
+  Desk.tsx              the hero's picture: a back office run by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own one-card layout on phones
+  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick (a two-column checklist on phones), filling the free call's agenda; the ticks travel to the form
   Workflow.tsx          the one pinned scene: an order email (and its printed PO) becomes a sales order that a person approves
-  Build.tsx             what we build: a bento of small examples of the work
-  Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (its Overview, large), trust (each promise shown), questions
+  Build.tsx             what we build: a bento of small examples of the work; on phones one row to swipe
+  Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (its Overview, large; on phones the film from its first close-up, public/proof-film-poster.jpg), trust (each promise shown), questions
   BookCall.tsx          the call form, then the Calendly window; "Open the calendar" books without the form
   MobileCta.tsx, HomeFooter.tsx, home.css  the phone bottom bar; the footer (the dunes); the page's own CSS
 components/            the accounting-firm page and the shared parts

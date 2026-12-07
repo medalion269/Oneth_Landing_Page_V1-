@@ -93,7 +93,6 @@ export const DESK = {
     { channel: "WhatsApp", text: "Add 10 cartons?", result: "Sent to sales" },
   ],
   tools: ["Tally", "Bank feed", "Email", "WhatsApp", "Price list.xlsx"],
-  done: ["Keyed in 14 supplier invoices", "Matched 52 bank lines", "Answered 9 “where is my order?” messages"],
 } as const;
 
 export const BUILD = [

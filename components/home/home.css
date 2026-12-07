@@ -52,6 +52,22 @@
   box-decoration-break: clone;
 }
 
+/* Phones and tablets: in the email the details are tinted, not boxed, so the short lines don't read as a page of
+   outlines (L35). The timeline sets the outline inline; this keeps it off below large screens. */
+@media (max-width: 1023.98px) {
+  [data-mail] .mail-hl {
+    box-shadow: none !important;
+  }
+}
+
+/* What we build, on phones: a row to swipe (Build.tsx), with no scrollbar drawn under it */
+.swipe-row {
+  scrollbar-width: none;
+}
+.swipe-row::-webkit-scrollbar {
+  display: none;
+}
+
 /* The questions: the answer slides open, the plus turns into a cross */
 .faq summary {
   list-style: none;

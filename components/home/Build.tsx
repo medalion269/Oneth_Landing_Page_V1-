@@ -44,13 +44,19 @@ export default function Build() {
   const root = useReveal<HTMLElement>();
   const cards = ORDER.map((icon) => BUILD.find((b) => b.icon === icon)!);
   return (
-    <section ref={root} id="build" aria-labelledby="build-title" className="relative py-20 sm:py-28">
+    <section ref={root} id="build" aria-labelledby="build-title" className="relative py-14 sm:py-28">
       <div className="container-x">
         <SectionHeading id="build-title" eyebrow="What we build" title="The busywork, handled.">
           Finance is where we started. The same approach works for any repetitive work in your back office.
         </SectionHeading>
 
-        <ul className="mt-10 grid gap-3 sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {/* Phones: one row to swipe, each card most of the screen wide with the next one peeking in, instead of six tall
+            cards stacked (L35). The row runs to the screen's edges and keeps its cards' shadows inside its padding. */}
+        <ul
+          tabIndex={0}
+          aria-label="Examples of what we build"
+          className="swipe-row -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden px-5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 sm:focus-visible:ring-0 lg:grid-cols-3"
+        >
           {cards.map((b) => {
             const Icon = ICONS[b.icon];
             const Visual = VISUALS[b.icon];
@@ -59,7 +65,7 @@ export default function Build() {
               <li
                 key={b.title}
                 data-stagger
-                className={`card group flex flex-col overflow-hidden p-2.5 transition-[translate,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#dcdad5] hover:shadow-lift ${SPAN[b.icon]} ${
+                className={`card group flex w-[85%] max-w-[330px] shrink-0 snap-start flex-col overflow-hidden p-2.5 transition-[translate,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-[#dcdad5] hover:shadow-lift sm:w-auto sm:max-w-none ${SPAN[b.icon]} ${
                   wide ? "lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center" : ""
                 }`}
               >
@@ -79,6 +85,9 @@ export default function Build() {
             );
           })}
         </ul>
+        <p aria-hidden className="mt-3 text-center text-[13px] text-faint sm:hidden">
+          Swipe to see all six
+        </p>
       </div>
     </section>
   );
@@ -95,7 +104,7 @@ const LABEL = "text-[#6b6b72]";
 function DocVisual() {
   return (
     <div className="absolute inset-0 flex items-center justify-center gap-4 px-4 sm:gap-6">
-      <article className={`w-[252px] shrink-0 -rotate-2 rounded-[3px] bg-white px-4 pb-3 pt-3.5 font-sans text-[9px] leading-[1.45] text-[#1d1d20] ${PAPER_SHADOW}`}>
+      <article className={`w-full max-w-[252px] shrink-0 -rotate-2 rounded-[3px] bg-white px-4 pb-3 pt-3.5 font-sans text-[9px] leading-[1.45] text-[#1d1d20] ${PAPER_SHADOW}`}>
         <header className="flex items-start gap-2">
           <span className="grid size-6 shrink-0 place-items-center rounded-[4px] bg-[#25425f] text-[8px] font-semibold text-[#dfe8f1]">CT</span>
           <div className="min-w-0 flex-1">
@@ -288,9 +297,14 @@ const TOOLS_RIGHT = [
   { name: "WhatsApp", y: 78 },
 ];
 
+/** Phones: the names sit against the oneth icon (its half width plus a gap), so the longest still fits the narrow tile;
+ *  from 640px they sit at 30% and 70% as drawn. In a tile under 240px wide (320px phones) the icon and the names are a
+ *  little smaller. The lines end behind them either way. */
+const TOOL_CHIP = "absolute -translate-y-1/2 whitespace-nowrap rounded-full bg-paper px-2.5 py-1 text-[12px] font-semibold shadow-app @max-[240px]:px-2 @max-[240px]:text-[11px] sm:px-3 sm:text-[12.5px]";
+
 function ToolsVisual() {
   return (
-    <div className="absolute inset-0">
+    <div className="@container absolute inset-0">
       <svg className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none">
         {[...TOOLS_LEFT.map((t) => ({ x: 30, y: t.y })), ...TOOLS_RIGHT.map((t) => ({ x: 70, y: t.y }))].map((p, i) => (
           <path
@@ -305,18 +319,18 @@ function ToolsVisual() {
         ))}
       </svg>
       {TOOLS_LEFT.map((t) => (
-        <span key={t.name} className="absolute right-[70%] -translate-y-1/2 rounded-full bg-paper px-3 py-1 text-[12.5px] font-semibold shadow-app" style={{ top: `${t.y}%` }}>
+        <span key={t.name} className={`${TOOL_CHIP} right-[calc(50%+32px)] @max-[240px]:right-[calc(50%+27px)] sm:right-[70%]`} style={{ top: `${t.y}%` }}>
           {t.name}
         </span>
       ))}
       {TOOLS_RIGHT.map((t) => (
-        <span key={t.name} className="absolute left-[70%] -translate-y-1/2 rounded-full bg-paper px-3 py-1 text-[12.5px] font-semibold shadow-app" style={{ top: `${t.y}%` }}>
+        <span key={t.name} className={`${TOOL_CHIP} left-[calc(50%+32px)] @max-[240px]:left-[calc(50%+27px)] sm:left-[70%]`} style={{ top: `${t.y}%` }}>
           {t.name}
         </span>
       ))}
-      <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[18px] bg-paper shadow-lift">
+      <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 @max-[240px]:size-12 @max-[240px]:rounded-[15px] -translate-y-1/2 place-items-center rounded-[18px] bg-paper shadow-lift">
         {/* eslint-disable-next-line @next/next/no-img-element -- the oneth icon file */}
-        <img src="/oneth-icon.svg" alt="" className="size-9" />
+        <img src="/oneth-icon.svg" alt="" className="size-9 @max-[240px]:size-8" />
       </span>
     </div>
   );

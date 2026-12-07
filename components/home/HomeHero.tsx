@@ -86,7 +86,7 @@ export default function HomeHero() {
         </div>
       </div>
 
-      <div className="container-x relative pb-16 pt-12 sm:pb-24 lg:pt-16">
+      <div className="container-x relative pb-12 pt-12 sm:pb-24 lg:pt-16">
         <div className="hero-dash-enter mx-auto max-w-[1240px]">
           <Desk />
         </div>

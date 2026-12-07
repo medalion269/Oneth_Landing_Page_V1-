@@ -4,7 +4,6 @@ import { useRef } from "react";
 import {
   Bell,
   ChartColumn,
-  Check,
   Clock,
   FileText,
   Inbox,
@@ -286,57 +285,43 @@ function ToolsCard() {
 /* Phones and tablets: the same morning, laid out for a narrow screen  */
 /* ------------------------------------------------------------------ */
 
+/** One card, not cards inside cards: who it is for, oneth's note, and what waits for Sara as plain rows (L35). */
 function DeskPhone() {
   return (
-    <div className="rounded-[28px] border border-line bg-canvas p-2.5 font-app text-ink antialiased shadow-float">
-      <div className="flex items-center gap-3 px-2.5 pb-3 pt-2">
+    <div className="overflow-hidden rounded-[24px] border border-line bg-paper font-app text-ink antialiased shadow-float">
+      <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
-        <img src="/oneth-icon.svg" alt="" className="size-9" />
+        <img src="/oneth-icon.svg" alt="" className="size-8" />
         <div className="min-w-0">
           <p className="text-[15px] font-semibold leading-5">Good morning, {DESK.person}</p>
           <p className="text-[12.5px] leading-[18px] text-muted">{DESK.doneToday} tasks done by AI today</p>
         </div>
-        <span className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{DESK.initials}</span>
+        <span className="ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{DESK.initials}</span>
       </div>
 
-      <div className="rounded-[20px] bg-[linear-gradient(135deg,var(--color-accent-soft),var(--color-paper)_70%)] p-4 shadow-app">
+      <div className="bg-[linear-gradient(135deg,var(--color-accent-soft),var(--color-paper)_75%)] px-4 py-3.5">
         <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-ink">
           <Sparkles {...ICON_SM} /> oneth
         </p>
-        <p className="mt-2 text-[14px] leading-[21px]">{DESK.briefing[1]}</p>
+        <p className="mt-1.5 text-[14px] leading-[21px]">{DESK.briefing[1]}</p>
       </div>
 
-      <div className="mt-2 rounded-[20px] bg-paper p-3 shadow-app">
-        <div className="flex items-center justify-between px-1 pb-2.5 pt-1">
+      <div className="px-4 pb-1.5 pt-3.5">
+        <div className="flex items-center justify-between">
           <p className="text-[14px] font-semibold">Waiting for you</p>
           <Chip tone="review" size="sm">
             {DESK.waiting.length} to approve
           </Chip>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <ul className="mt-1.5 divide-y divide-line-soft">
+          {/* The title gets the whole line; the amount sits under it on the right, so nothing is cut off on a phone */}
           {DESK.waiting.slice(0, 3).map((w) => (
-            <ListRow
-              key={w.title}
-              icon={WAIT_ICON[w.icon]}
-              title={w.title}
-              subtitle={w.sub}
-              stacked
-              right={<span className="text-[13px] font-semibold">AED {money(w.amount)}</span>}
-              className="px-3"
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-2 rounded-[20px] bg-paper p-4 shadow-app">
-        <p className="text-[14px] font-semibold">Done this morning</p>
-        <ul className="mt-2 flex flex-col gap-2">
-          {DESK.done.map((d) => (
-            <li key={d} className="flex items-center gap-2.5 text-[13.5px] leading-5">
-              <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok">
-                <Check size={13} strokeWidth={2.6} />
-              </span>
-              {d}
+            <li key={w.title} className="py-3">
+              <p className="truncate text-[14px] font-semibold leading-5">{w.title}</p>
+              <p className="mt-0.5 flex items-baseline gap-3">
+                <span className="min-w-0 flex-1 truncate text-[12.5px] leading-[18px] text-muted">{w.sub}</span>
+                <span className="shrink-0 whitespace-nowrap text-[13.5px] font-semibold tabular-nums">AED {money(w.amount)}</span>
+              </p>
             </li>
           ))}
         </ul>

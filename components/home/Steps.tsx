@@ -14,7 +14,7 @@ export default function Steps() {
   const root = useReveal<HTMLElement>();
   const pictures = [<CallPicture key="call" />, <PlanPicture key="plan" />, <AlongsidePicture key="along" />, <RunPicture key="run" />];
   return (
-    <section ref={root} id="how-we-work" aria-labelledby="how-title" className="relative py-20 sm:py-28">
+    <section ref={root} id="how-we-work" aria-labelledby="how-title" className="relative py-14 sm:py-28">
       <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-16">
         <div data-heading className="lg:sticky lg:top-28 lg:self-start">
           <p className="eyebrow">How we work</p>
@@ -31,7 +31,7 @@ export default function Steps() {
 
         <ol className="space-y-3">
           {STEPS.map((s, i) => (
-            <li key={s.title} data-stagger className="card grid items-center gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_232px] sm:p-6">
+            <li key={s.title} data-stagger className="card grid items-center gap-4 p-5 sm:gap-5 sm:grid-cols-[minmax(0,1fr)_232px] sm:p-6">
               <div className="flex gap-4">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold tabular-nums text-paper">{i + 1}</span>
                 <div>
@@ -39,7 +39,7 @@ export default function Steps() {
                   <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{s.body}</p>
                 </div>
               </div>
-              <div aria-hidden className="rounded-[18px] bg-canvas p-3 font-app text-ink antialiased">
+              <div aria-hidden className="pl-13 font-app text-ink antialiased sm:rounded-[18px] sm:bg-canvas sm:p-3 sm:pl-3">
                 {pictures[i]}
               </div>
             </li>

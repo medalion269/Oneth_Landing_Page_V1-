@@ -17,7 +17,7 @@ export default function Hours() {
   const n = picks.length;
 
   return (
-    <section ref={root} id="hours" aria-labelledby="hours-title" className="relative py-20 sm:py-28">
+    <section ref={root} id="hours" aria-labelledby="hours-title" className="relative py-14 sm:py-28">
       <div className="container-x grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <div>
           <div data-heading>
@@ -30,20 +30,21 @@ export default function Hours() {
             </p>
           </div>
 
-          <ul aria-label="Back-office work" className="mt-8 flex flex-wrap gap-2 sm:mt-10 sm:gap-2.5">
+          {/* Phones: a two-column checklist, so eleven jobs take six short rows, not eleven full-width pills (L35) */}
+          <ul aria-label="Back-office work" className="mt-7 grid grid-cols-2 gap-2 sm:mt-10 sm:flex sm:flex-wrap sm:gap-2.5">
             {JOBS.map((job) => {
               const on = picks.includes(job.id);
               return (
-                <li key={job.id} data-stagger>
+                <li key={job.id} data-stagger className="flex">
                   <button
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggle(job.id)}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14.5px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] ${
+                    className={`flex min-h-12 w-full items-center gap-2 rounded-[14px] border px-3 py-2 text-left text-[13.5px] font-medium leading-[1.3] transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-full sm:px-4 sm:py-0 sm:text-[14.5px] sm:leading-normal ${
                       on ? "border-ink bg-ink text-paper shadow-soft" : "border-line bg-paper text-ink hover:border-[#d4d3cf] hover:shadow-soft"
                     }`}
                   >
-                    {on ? <Check size={16} strokeWidth={2.4} /> : <Plus size={16} strokeWidth={2} className="text-muted" />}
+                    {on ? <Check size={16} strokeWidth={2.4} className="shrink-0" /> : <Plus size={16} strokeWidth={2} className="shrink-0 text-muted" />}
                     {job.label}
                   </button>
                 </li>
@@ -70,7 +71,9 @@ export default function Hours() {
             </p>
             {n === 0 ? (
               <div className="mt-3">
-                <ul aria-hidden className="space-y-2">
+                {/* Below the jobs (phones, tablets) the empty list is one line; beside them, three empty rows to fill */}
+                <p className="rounded-[14px] border border-dashed border-line px-3.5 py-3 text-[14px] text-muted lg:hidden">Tick the work above to start your list.</p>
+                <ul aria-hidden className="hidden space-y-2 lg:block">
                   {[78, 62, 70].map((w, i) => (
                     <li key={w} className="flex h-11 items-center gap-3 rounded-[14px] border border-dashed border-line px-3">
                       <span className="grid size-6 place-items-center rounded-full bg-line-soft text-[12px] font-semibold text-faint">{i + 1}</span>
@@ -78,10 +81,7 @@ export default function Hours() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[14px] text-muted">
-                  <span className="lg:hidden">Tick the work above to start your list.</span>
-                  <span className="hidden lg:inline">Tick the work on the left to start your list.</span>
-                </p>
+                <p className="mt-3 hidden text-[14px] text-muted lg:block">Tick the work on the left to start your list.</p>
               </div>
             ) : (
               <>

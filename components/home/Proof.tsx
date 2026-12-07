@@ -19,7 +19,7 @@ import { useReveal } from "./useReveal";
 export default function Proof() {
   const root = useReveal<HTMLElement>();
   return (
-    <section ref={root} id="proof" aria-labelledby="proof-title" className="relative overflow-x-clip py-20 sm:py-28">
+    <section ref={root} id="proof" aria-labelledby="proof-title" className="relative overflow-x-clip py-14 sm:py-28">
       <div className="container-x grid items-center gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-14">
         <div data-heading className="relative z-10">
           <p className="eyebrow">Our own product</p>
@@ -74,8 +74,13 @@ export default function Proof() {
   );
 }
 
-const SRC = "/hero-film.mp4";
-const POSTER = "/hero-film-poster.jpg";
+/**
+ * Phones (L35): the film's first two seconds are the whole dashboard, too small to read at this size, so it starts at
+ * 2.5 s, the first close-up; it loops from the beginning. Its still is that same frame, so nothing jumps when it starts
+ * playing, and it is what a phone that blocks autoplay shows.
+ */
+const SRC = "/hero-film.mp4#t=2.5";
+const POSTER = "/proof-film-poster.jpg";
 
 /**
  * The film of the oneth app (fictional data), cropped like the accounting-firm hero's (HeroFilm.tsx, L20). It loads

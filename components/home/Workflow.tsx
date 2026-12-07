@@ -30,7 +30,7 @@ export default function Workflow() {
       ref={root}
       id="workflow"
       aria-labelledby="workflow-title"
-      className="relative overflow-clip py-20 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12"
+      className="relative overflow-clip py-14 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12"
     >
       <div className="container-x">
         <SectionHeading id="workflow-title" eyebrow="One workflow, start to finish" title="It does the work. Your team signs it off." pinned>
@@ -203,7 +203,8 @@ function Order() {
         <div className="min-w-0">
           <p className="text-[15px] font-semibold leading-5">Sales order {ORDER.number}</p>
           <p className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] text-accent-ink">
-            <Sparkles size={13} /> Prepared by AI from Rania&apos;s email
+            <Sparkles size={13} className="shrink-0" /> <span className="sm:hidden">Prepared by AI</span>
+            <span className="hidden sm:inline">Prepared by AI from Rania&apos;s email</span>
           </p>
         </div>
         <span className="stack ml-auto shrink-0">

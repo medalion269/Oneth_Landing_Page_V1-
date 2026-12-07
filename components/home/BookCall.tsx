@@ -103,7 +103,7 @@ export default function BookCall() {
   const firstName = result?.name.split(/\s+/)[0];
 
   return (
-    <section ref={root} id="book" aria-labelledby="book-title" className="relative overflow-clip py-24 sm:py-32">
+    <section ref={root} id="book" aria-labelledby="book-title" className="relative overflow-clip py-16 sm:py-32">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(ellipse_60%_50%_at_30%_45%,rgb(3_63_254/0.08),transparent_70%)]"

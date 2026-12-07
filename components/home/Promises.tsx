@@ -16,21 +16,21 @@ const PICTURES: Record<(typeof PROMISES)[number]["icon"], () => ReactNode> = { a
 export default function Promises() {
   const root = useReveal<HTMLElement>();
   return (
-    <section ref={root} id="trust" aria-labelledby="trust-title" className="relative py-20 sm:py-28">
+    <section ref={root} id="trust" aria-labelledby="trust-title" className="relative py-14 sm:py-28">
       <div className="container-x">
         <SectionHeading id="trust-title" eyebrow="How we keep it safe" title="You stay in charge.">
           AI should take the busywork, not the decisions you care about.
         </SectionHeading>
-        <ul className="mt-10 grid gap-3 sm:mt-14 md:grid-cols-3 md:gap-4">
+        <ul className="mt-8 grid gap-3 sm:mt-14 md:grid-cols-3 md:gap-4">
           {PROMISES.map((p) => {
             const Icon = ICONS[p.icon];
             const Picture = PICTURES[p.icon];
             return (
-              <li key={p.title} data-stagger className="card flex flex-col p-2.5">
-                <div aria-hidden className="flex items-center rounded-[18px] bg-canvas px-4 py-5 font-app text-ink antialiased md:h-[196px] md:py-0">
+              <li key={p.title} data-stagger className="card flex flex-col p-4 md:p-2.5">
+                <div aria-hidden className="flex items-center font-app text-ink antialiased md:h-[196px] md:rounded-[18px] md:bg-canvas md:px-4">
                   <Picture />
                 </div>
-                <div className="px-3.5 pb-3.5 pt-5">
+                <div className="px-1 pt-4 md:px-3.5 md:pb-3.5 md:pt-5">
                   <div className="flex items-center gap-2.5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink text-paper">
                       <Icon size={16} strokeWidth={1.75} />
