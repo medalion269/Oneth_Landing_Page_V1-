@@ -60,7 +60,7 @@ function Switch({ on }: { on: boolean }) {
 function RulesPicture() {
   const rules = [
     { text: "Bills under AED 5,000 from known suppliers", on: true },
-    { text: "Bills from new suppliers", on: false },
+    { text: "Any change of price", on: false },
     { text: "A supplier’s new bank details", on: false },
   ];
   return (

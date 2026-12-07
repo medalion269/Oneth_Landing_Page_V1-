@@ -294,7 +294,9 @@ function Bill() {
           </span>
           <span>
             <span className="font-semibold">Approved by Sara.</span>{" "}
-            <span className="text-muted">Bill entered with the new box price, due {BILL.due}.</span>
+            <span className="text-muted">
+              Bill entered with the new box price, <span className="whitespace-nowrap">due {BILL.due}.</span>
+            </span>
           </span>
         </p>
       </div>
