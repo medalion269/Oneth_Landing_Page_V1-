@@ -8,15 +8,15 @@ import { FIRMS_PATH } from "@/lib/site";
 import { useReveal } from "./useReveal";
 
 /**
- * Proof without testimonials: our own product (docs/DECISIONS.md, L34, L37). A silent film of oneth for accounting
+ * Proof without testimonials: our own product (docs/DECISIONS.md, L34, L37, L38). A silent film of oneth for accounting
  * firms at work (fictional data): on phones the accounting-firm page's own film (public/hero-film.mp4), and from 1024px
- * a 4:3 cut of it made for this column (public/proof-film-desktop.mp4, landing/proof-film/, kept local). Then a link
- * to that page.
+ * a 16:10 cut of it made for this frame (public/proof-film-wide.mp4, landing/proof-film/, kept local), as large as the
+ * Overview picture it replaced and running off the right edge of the page the same way. Then a link to that page.
  */
 export default function Proof() {
   const root = useReveal<HTMLElement>();
   return (
-    <section ref={root} id="proof" aria-labelledby="proof-title" className="relative overflow-x-clip py-14 sm:py-28">
+    <section ref={root} id="proof" aria-labelledby="proof-title" className="@container relative overflow-x-clip py-14 sm:py-28">
       <div className="container-x grid items-center gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-14">
         <div data-heading className="relative z-10">
           <p className="eyebrow">Our own product</p>
@@ -45,11 +45,17 @@ export default function Proof() {
           </Link>
         </div>
 
+        {/* Phones: a card in the column. From 1024px: the frame the Overview picture had (L34), --fw wide and 16:10,
+            running off the right edge; the column takes its height, so the next section starts below it. The film keeps
+            everything that matters in its left 66%, so --fw never grows past what shows that much on screen: below
+            1240px the space from the column to the page's edge is 64cqw - 44.8px (container-x, this grid). */}
         <div
           data-reveal
-          className="relative mx-auto w-full max-w-[440px] overflow-hidden rounded-app-card border border-line bg-canvas shadow-lift lg:max-w-none lg:rounded-[22px] lg:shadow-float"
+          className="relative mx-auto w-full max-w-[440px] [--fw:min(clamp(1060px,86vw,1240px),calc((64cqw_-_44.8px)_/_0.66))] lg:mx-0 lg:h-[calc(var(--fw)*0.625+2px)] lg:max-w-none"
         >
-          <ProofFilm />
+          <div className="overflow-hidden rounded-app-card border border-line bg-canvas shadow-lift lg:absolute lg:left-0 lg:top-0 lg:w-[var(--fw)] lg:rounded-[22px] lg:shadow-float">
+            <ProofFilm />
+          </div>
         </div>
       </div>
     </section>
@@ -59,13 +65,13 @@ export default function Proof() {
 /**
  * Which film and still, by width. Phones (L35): the accounting-firm page's film starts at 2.5 s, its first close-up (its
  * first two seconds are the whole dashboard, too small to read at that size), cropped to 8:9 like that page's (L20),
- * and loops from the beginning. From 1024px (L37): the 4:3 cut, whose first frame is Today and Needs you, readable at
- * this column's width (579 to 717px). Each still is that film's first frame shown, so nothing jumps when it plays.
+ * and loops from the beginning. From 1024px (L38): the 16:10 cut, whose first and last frame is the whole Overview, as
+ * the picture was. Each still is that film's first frame shown, so nothing jumps when it plays.
  */
 const LARGE = "(min-width: 1024px)";
 const FILMS = {
   phone: { src: "/hero-film.mp4#t=2.5", poster: "/proof-film-poster.jpg" },
-  large: { src: "/proof-film-desktop.mp4", poster: "/proof-film-desktop-poster.jpg" },
+  large: { src: "/proof-film-wide.mp4", poster: "/proof-film-wide-poster.jpg" },
 };
 
 /**
@@ -123,7 +129,7 @@ function ProofFilm() {
   }, []);
 
   return (
-    <div className="relative aspect-[8/9] lg:aspect-[4/3]">
+    <div className="relative aspect-[8/9] lg:aspect-[16/10]">
       <picture>
         <source media={LARGE} srcSet={FILMS.large.poster} />
         <img
