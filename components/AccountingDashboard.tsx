@@ -1,6 +1,6 @@
 import { CalendarClock, FileQuestion, FileText, Link2, Percent, Sparkles, type LucideIcon } from "lucide-react";
 import { Wordmark } from "./Brand";
-import { AppCard, Chip, ConfidenceBar, ICON_SM, ListRow, PillButton, StatTile, type RailSection } from "./app/ui";
+import { AppCard, Chip, ConfidenceBar, ICON_SM, ListRow, OnethStatusPill, PillButton, StatTile, type RailSection } from "./app/ui";
 import {
   DECISION_STATE_LABEL,
   aed,
@@ -235,10 +235,7 @@ function CompactDashboard() {
     <div className="overflow-hidden rounded-app-card border border-line bg-paper font-app text-ink antialiased shadow-lift">
       <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-3">
         <Wordmark className="h-[17px]" />
-        <span className="inline-flex h-8 items-center gap-2 rounded-full bg-accent-soft px-3 text-[12px] font-semibold text-accent-ink">
-          <span className="size-1.5 rounded-full bg-accent" />
-          Shadow mode
-        </span>
+        <OnethStatusPill compact />
       </div>
 
       <div className="px-5 pb-5 pt-4">

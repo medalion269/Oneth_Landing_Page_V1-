@@ -106,7 +106,7 @@ export default function Hero() {
         {/* Desktop: the app itself, clickable. With motion it starts tilted below the fold and scrolls into the screen. */}
         <div className="hero-dash-stage relative hidden px-8 pb-24 pt-16 lg:block motion-desktop:p-0">
           <div data-hero-dash className="hero-dash mx-auto h-[min(820px,86svh)] max-w-[1280px] motion-desktop:max-w-none">
-            <div className="hero-dash-enter h-full" role="region" aria-label="A clickable preview of the oneth app in shadow mode, with fictional data">
+            <div className="hero-dash-enter h-full" role="region" aria-label="A clickable preview of the oneth app, with fictional data">
               <HeroApp />
             </div>
           </div>

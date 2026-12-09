@@ -685,7 +685,7 @@ export function PerformanceScreen() {
         </AppCard>
         <AppCard title="Done within permissions" className="col-span-4">
           <StatTile surface="plain" size="hero" label="Autonomous completion" value={pct(p.autonomous)} />
-          <p className={note}>Shadow mode: these were proposed, never applied.</p>
+          <p className={note}>Only proposed: nothing is written to the books.</p>
         </AppCard>
         <AppCard title="Overturn rate" className="col-span-8">
           <OverturnChart points={p.overturnRate} />
@@ -717,8 +717,8 @@ function PermissionsCard() {
   return (
     <AppCard title="Permissions">
       <p className="-mt-2 text-[13px] leading-[18px] text-muted">
-        What oneth may decide on its own. Shadow mode: even an automatic decision is only proposed, and anything above the firm&apos;s
-        materiality goes to a reviewer.
+        What oneth may decide on its own. Even an automatic decision is only proposed, and anything above the firm&apos;s materiality
+        goes to a reviewer.
       </p>
       <div className="flex flex-col gap-2">
         {permissionSettings.map((p) => (

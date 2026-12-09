@@ -22,6 +22,7 @@ import {
   Settings,
   type LucideIcon,
 } from "lucide-react";
+import { runningTasks } from "@/lib/demo-data";
 
 export const ICON = { size: 18, strokeWidth: 1.75 } as const;
 export const ICON_SM = { size: 14, strokeWidth: 1.75 } as const;
@@ -109,7 +110,7 @@ export function AppRail({ active, badge, onNavigate }: { active: RailSection; ba
   );
 }
 
-/** Page title on the left; search pill, the blue "Shadow mode" pill, bell and avatar on the right. */
+/** Page title on the left; search pill, oneth's status pill, bell and avatar on the right. */
 export function AppTopBar({
   title,
   initials = "SM",
@@ -135,7 +136,7 @@ export function AppTopBar({
             Search clients and documents
           </span>
         )}
-        <ShadowModePill />
+        <OnethStatusPill compact={compact} />
         {!compact && (
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-paper text-ink shadow-app">
             <Bell {...ICON} />
@@ -147,12 +148,21 @@ export function AppTopBar({
   );
 }
 
-/** oneth runs in shadow mode in v1: it proposes every decision, people approve or overturn, nothing is written back. */
-export function ShadowModePill() {
+/**
+ * oneth in the top bar, as in the app (frontend OnethStatus): its mark, its name and what it is working on now, the
+ * Overview's "Working on 2 now". Compact bars leave out the name, as the app does on narrower screens. No pulse, so
+ * the film's captures are steady (docs/DECISIONS.md, L46).
+ */
+export function OnethStatusPill({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex h-10 items-center gap-2 rounded-full bg-accent-soft px-4 text-[13px] font-semibold text-accent-ink">
-      <span className="size-2 rounded-full bg-accent" />
-      Shadow mode
+    <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent-soft pl-1.5 pr-4 text-[13px] text-accent-ink">
+      {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+      <img src="/oneth-icon.svg" alt="" className="size-7" />
+      {!compact && <span className="font-semibold">oneth</span>}
+      <span className="flex items-center gap-1.5 font-medium">
+        <span className="size-2 rounded-full bg-accent" />
+        Working on {runningTasks.length}
+      </span>
     </span>
   );
 }
