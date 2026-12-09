@@ -33,12 +33,7 @@ export default function HomeHero() {
 
       <div className="container-x relative z-10 pt-28 sm:pt-36 lg:pt-[clamp(8rem,20svh,11rem)] lg:text-center">
         <div className="mx-auto max-w-xl lg:max-w-none">
-          <p className="anim-rise inline-flex h-8 items-center gap-2 rounded-full bg-accent-soft px-3 text-[13px] font-medium text-accent-ink" style={delay(60)}>
-            <span aria-hidden className="live-dot size-1.5 rounded-full bg-accent" />
-            AI for your finance work
-          </p>
-
-          <h1 id="hero-title" className="display mt-5 text-[clamp(2.9rem,13.2vw,4.5rem)] lg:mx-auto lg:mt-6 lg:max-w-5xl lg:text-[clamp(2.6rem,min(7vw,10svh),6rem)]">
+          <h1 id="hero-title" className="display text-[clamp(2.9rem,13.2vw,4.5rem)] lg:mx-auto lg:max-w-5xl lg:text-[clamp(2.6rem,min(7vw,10svh),6rem)]">
             {lines.map((line, li) => (
               <span key={li} className={`block ${line.className}`}>
                 {line.words.map((w, wi) => (
