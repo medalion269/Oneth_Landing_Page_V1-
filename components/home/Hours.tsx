@@ -40,11 +40,16 @@ export default function Hours() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggle(job.id)}
-                    className={`flex min-h-12 w-full items-center gap-2 rounded-[14px] border px-3 py-2 text-left text-[13.5px] font-medium leading-[1.3] transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:scale-[0.98] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-full sm:px-4 sm:py-0 sm:text-[14.5px] sm:leading-normal ${
-                      on ? "border-ink bg-ink text-paper shadow-soft" : "border-line bg-paper text-ink hover:border-[#d4d3cf] hover:shadow-soft"
+                    className={`group/chip flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-[14px] border px-3 py-2 text-left text-[13.5px] font-medium leading-[1.3] transition-[background-color,border-color,color,box-shadow,translate,scale] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-full sm:px-4 sm:py-0 sm:text-[14.5px] sm:leading-normal ${
+                      on ? "border-ink bg-ink text-paper shadow-soft hover:bg-[#27272a]" : "border-line bg-paper text-ink hover:border-ink/35 hover:shadow-soft"
                     }`}
                   >
-                    {on ? <Check size={16} strokeWidth={2.4} className="shrink-0" /> : <Plus size={16} strokeWidth={2} className="shrink-0 text-muted" />}
+                    {/* Hover (pointer devices only): a pointer, a darker edge, a 1px lift and the + in ink, so the chips read as buttons */}
+                    {on ? (
+                      <Check size={16} strokeWidth={2.4} className="shrink-0" />
+                    ) : (
+                      <Plus size={16} strokeWidth={2} className="shrink-0 text-muted transition-[color,rotate] duration-200 group-hover/chip:rotate-90 group-hover/chip:text-ink" />
+                    )}
                     {job.label}
                   </button>
                 </li>
