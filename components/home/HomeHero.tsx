@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
-import { ArrowDown, ArrowRight, Check } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import AnchorLink from "./AnchorLink";
 import Desk from "./Desk";
 
 // Word-by-word reveal (the accounting-firm hero's CSS): each word gets a global index for its stagger delay.
 const lines = [
   { words: ["Grow", "the", "business."], className: "" },
-  { words: ["Not", "the", "headcount."], className: "text-muted" },
+  { words: ["Not", "the", "headcount."], className: "" },
 ].map((line, li, all) => {
   const offset = all.slice(0, li).reduce((n, l) => n + l.words.length, 0);
   return { ...line, words: line.words.map((text, wi) => ({ text, i: offset + wi })) };
@@ -17,20 +17,12 @@ const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 /**
  * The headline, one sentence and one button, then the picture of a business's finance work done by AI and checked by a person
  * (Desk.tsx, fictional). The copy loads in with CSS only, like the accounting-firm hero, so it never waits for the
- * page's JavaScript.
+ * page's JavaScript. The page is plain behind it, the headline is one colour and one plain line sits under the button
+ * on every screen (docs/DECISIONS.md, L43: the grid, the glow, the grey second line and the ticks read as a template).
  */
 export default function HomeHero() {
   return (
     <section id="top" aria-labelledby="hero-title" className="relative overflow-clip">
-      <div
-        aria-hidden
-        className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_20%,transparent_80%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[-18rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(3_63_254/0.10),transparent)]"
-      />
-
       <div className="container-x relative z-10 pt-28 sm:pt-36 lg:pt-[clamp(8rem,20svh,11rem)] lg:text-center">
         <div className="mx-auto max-w-xl lg:max-w-none">
           <h1 id="hero-title" className="display text-[clamp(2.9rem,13.2vw,4.5rem)] lg:mx-auto lg:max-w-5xl lg:text-[clamp(2.6rem,min(7vw,10svh),6rem)]">
@@ -67,15 +59,7 @@ export default function HomeHero() {
             </AnchorLink>
           </div>
 
-          <ul className="anim-rise mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[14px] text-muted lg:hidden" style={delay(780)}>
-            {["20 minutes", "No cost", "Any business"].map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5">
-                <Check size={15} strokeWidth={2.2} className="text-accent" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <p className="anim-rise mt-5 hidden text-[14px] text-muted lg:block" style={delay(780)}>
+          <p className="anim-rise mt-5 text-[14px] text-muted" style={delay(780)}>
             A 20-minute call. No cost, no commitment.
           </p>
         </div>

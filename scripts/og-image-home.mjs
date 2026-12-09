@@ -1,5 +1,5 @@
 // Renders the home page's share picture, app/opengraph-image.png (1200 x 630), from the page's own fonts, tokens, logo
-// and hero line (docs/DECISIONS.md, L29, L33, L36, L41, L42). Re-run it when the hero line changes, then rebuild. The accounting-firm
+// and hero line (docs/DECISIONS.md, L29, L33, L36, L41, L42, L43). Re-run it when the hero line changes, then rebuild. The accounting-firm
 // page's picture is made by scripts/og-image.mjs.
 //
 //   cd landing
@@ -20,11 +20,10 @@ const BASE = process.argv[3] ?? "http://127.0.0.1:3210";
 // The hero's desk (components/home/Desk.tsx, lib/home.ts DESK): Sara's morning, what waits for her, and the month-end
 // accounts in progress. Keep the rows' amounts in step with lib/home.ts.
 const card = ({ wordmark, mark, lines }) => `
-<div class="glow"></div>
 <div class="left">
   <div class="logo">${wordmark}</div>
   <div class="mid">
-    <h1 class="display">${lines.map((l, i) => `<span class="${i ? "muted" : ""}">${l}</span>`).join("")}</h1>
+    <h1 class="display">${lines.map((l) => `<span>${l}</span>`).join("")}</h1>
     <p class="sub">AI that does your repetitive finance work. A person approves what matters.</p>
   </div>
   <p class="foot">Free 20-minute call <span class="sep">·</span> oneth.ai</p>
@@ -48,12 +47,10 @@ const css = `
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}
 body{position:relative;background:var(--color-canvas);color:var(--color-ink);font-family:var(--font-geist-sans);-webkit-font-smoothing:antialiased}
 p,h1{margin:0}
-.glow{position:absolute;left:520px;top:-300px;width:1000px;height:760px;border-radius:50%;background:radial-gradient(closest-side,rgb(3 63 254/0.10),transparent)}
 .left{position:absolute;left:72px;top:60px;bottom:58px;width:600px;display:flex;flex-direction:column}
 .logo svg{height:38px;width:auto;color:var(--color-ink);display:block}
 .mid{margin-top:auto;margin-bottom:auto}
 h1.display{font-size:62px;display:flex;flex-direction:column}
-.muted{color:var(--color-muted)}
 .sub{margin-top:22px;font-size:24px;line-height:1.35;color:var(--color-muted);max-width:540px;letter-spacing:-0.01em}
 .foot{font-size:19px;font-weight:550;color:var(--color-accent-ink);letter-spacing:-0.005em}
 .sep{color:var(--color-faint);margin:0 4px}
