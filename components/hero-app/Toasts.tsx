@@ -6,7 +6,7 @@
  * animation that changes nothing visible at its end, so they also close with reduced motion.
  */
 
-import { Check, Sparkles, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { Chip, ConfidenceBar, ICON_SM, PillButton } from "../app/ui";
 import { aed, invoice, newPrecedent, nextInvoice } from "@/lib/demo-data";
 import type { ToastKind, World } from "@/lib/hero-story";
@@ -47,7 +47,8 @@ export function Toasts({ world, actions, guiding }: { world: World; actions: Sto
         >
           <header className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-accent-ink">
-              <Sparkles {...ICON_SM} /> Just arrived · proposed by oneth
+              {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file; oneth signs its work with its mark, never a sparkle (L47) */}
+              <img src="/oneth-icon.svg" alt="" className="size-3.5" /> Just arrived · proposed by oneth
             </span>
             {!guiding && (
               <button type="button" aria-label="Later" onClick={actions.hideInv441} className="cursor-pointer rounded-full p-1 text-muted hover:text-ink">

@@ -1,6 +1,6 @@
-import { CalendarClock, FileQuestion, FileText, Link2, Percent, Sparkles, type LucideIcon } from "lucide-react";
+import { CalendarClock, FileQuestion, FileText, Link2, Percent, type LucideIcon } from "lucide-react";
 import { Wordmark } from "./Brand";
-import { AppCard, Chip, ConfidenceBar, ICON_SM, ListRow, OnethStatusPill, PillButton, StatTile, type RailSection } from "./app/ui";
+import { AppCard, Chip, ConfidenceBar, ListRow, OnethStatusPill, PillButton, StatTile, type RailSection } from "./app/ui";
 import {
   DECISION_STATE_LABEL,
   aed,
@@ -113,7 +113,8 @@ function Briefing({ lines }: { lines: string[] }) {
     <AppCard title="Daily briefing" wash className="col-span-4 xl:col-span-3">
       <div className="flex flex-col gap-3">
         <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-accent-ink">
-          <Sparkles {...ICON_SM} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file; oneth signs its work with its mark, never a sparkle (L47) */}
+          <img src="/oneth-icon.svg" alt="" className="size-4" />
           oneth
         </span>
         {lines.map((line) => (

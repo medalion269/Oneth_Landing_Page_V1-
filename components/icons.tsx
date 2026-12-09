@@ -150,11 +150,6 @@ export const IconPin = (p: IconProps) => (
     <circle cx="12" cy="10" r="2.4" />
   </svg>
 );
-export const IconSpark = (p: IconProps) => (
-  <svg {...base(p)}>
-    <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9L12 3.5z" />
-  </svg>
-);
 export const IconAlert = (p: IconProps) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="8.5" />

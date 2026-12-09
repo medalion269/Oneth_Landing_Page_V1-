@@ -2,7 +2,8 @@
 
 import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import SectionHeading from "./SectionHeading";
-import { IconBank, IconCalendarCheck, IconCheck, IconDoc, IconMessage, IconPercent, IconPin, IconSpark } from "./icons";
+import { Tags } from "lucide-react";
+import { IconBank, IconCalendarCheck, IconCheck, IconDoc, IconMessage, IconPercent, IconPin } from "./icons";
 import { featuresAnimation, useGSAP } from "@/lib/animations";
 import { aed, client, invoice } from "@/lib/demo-data";
 
@@ -34,7 +35,8 @@ function InvoiceArt() {
         </span>
       </div>
       <span className="pill pill-accent absolute -right-3 -top-3 translate-y-1 opacity-0 shadow-soft transition duration-300 card-on:translate-y-0 card-on:opacity-100">
-        <IconSpark size={10} /> 5 fields read
+        {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file; oneth signs its work with its mark, never a sparkle (L47) */}
+        <img src="/oneth-icon.svg" alt="" className="size-2.5" /> 5 fields read
       </span>
     </div>
   );
@@ -160,6 +162,9 @@ function CloseArt() {
   );
 }
 
+/** The categorisation card's icon: a tag, in the page's own icon stroke (components/icons.tsx) */
+const IconTags = ({ size = 16 }: { size?: number }) => <Tags size={size} strokeWidth={1.8} aria-hidden />;
+
 const features: { title: string; body: string; icon: ComponentType<{ size?: number }>; art: ReactNode }[] = [
   {
     title: "Invoice and receipt processing",
@@ -170,7 +175,7 @@ const features: { title: string; body: string; icon: ComponentType<{ size?: numb
   {
     title: "Transaction categorisation",
     body: "Suggests accounts from your chart of accounts, based on how your team coded similar items.",
-    icon: IconSpark,
+    icon: IconTags,
     art: <CategoriseArt />,
   },
   {

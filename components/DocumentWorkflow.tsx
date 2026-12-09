@@ -6,7 +6,6 @@ import Brand from "./Brand";
 import SectionHeading from "./SectionHeading";
 import Stage from "./Stage";
 import { ClientPdfDoc, InvoiceDoc, ReceiptDoc, StatementDoc, type InvoiceField } from "./Documents";
-import { IconSpark } from "./icons";
 import { Chip, ConfidenceBar, ICON_SM } from "./app/ui";
 import { documentWorkflowAnimation, useGSAP } from "@/lib/animations";
 import { aed, formatTrn, invoice, preparedEntry } from "@/lib/demo-data";
@@ -168,7 +167,8 @@ function DesktopScene() {
       <div data-doc="invoice" className="absolute w-[380px]" style={{ left: 150, top: 50 }}>
         <div data-select-ring aria-hidden className="absolute -inset-2 rounded-[16px] border-[1.5px] border-accent/45" />
         <span data-select-chip className="pill pill-accent absolute -top-10 left-0 text-[12px]!">
-          <IconSpark size={13} /> Reading supplier invoice
+          {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file; oneth signs its work with its mark, never a sparkle (L47) */}
+          <img src="/oneth-icon.svg" alt="" className="size-3.5" /> Reading supplier invoice
         </span>
         <InvoiceDoc highlights={HIGHLIGHTS} />
       </div>
@@ -396,8 +396,10 @@ export default function DocumentWorkflow() {
     { scope: root },
   );
 
+  // Clipped sideways at the screen's edges: from 1024 to about 1180 wide the scene fills the width, and its panel waits
+  // off to the right before it slides in, which made the page scroll sideways (docs/DECISIONS.md, L48)
   return (
-    <section ref={root} id="how-it-works" aria-labelledby="docs-title" className="relative py-24 sm:py-28 lg:flex lg:h-svh lg:flex-col lg:pb-5 lg:pt-20 motion-mobile:pb-0 motion-mobile:pt-12">
+    <section ref={root} id="how-it-works" aria-labelledby="docs-title" className="relative py-24 sm:py-28 lg:flex lg:h-svh lg:flex-col lg:pb-5 lg:pt-20 motion-mobile:pb-0 motion-mobile:pt-12 overflow-x-clip">
       <SectionHeading id="docs-title" eyebrow="Prepare" title="From paperwork to prepared books." className="container-x" pinned>
         <Brand className="font-medium text-ink" /> reads invoices, receipts and bank statements, then prepares the entries for your team.
       </SectionHeading>
