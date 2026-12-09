@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowRight, Check, FileText, Sparkles } from "lucide-react";
+import { ArrowRight, Check, FileText } from "lucide-react";
 import { STEPS } from "@/lib/home";
 import AnchorLink from "./AnchorLink";
 import { useReveal } from "./useReveal";
@@ -101,7 +101,8 @@ function AlongsidePicture() {
       <div className="mt-2 space-y-1.5 text-[11.5px]">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 text-accent-ink">
-            <Sparkles size={11} strokeWidth={1.75} /> Prepared by AI
+            {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+            <img src="/oneth-icon.svg" alt="" className="size-3.5 shrink-0" /> Prepared by AI
           </span>
           <span className="font-semibold tabular-nums">38</span>
         </div>

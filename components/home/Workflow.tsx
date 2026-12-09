@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { ArrowDown, ArrowRight, Check, Paperclip, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Paperclip, TriangleAlert } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { useGSAP } from "@/lib/animations";
 import { workflowAnimation } from "@/lib/home-animations";
@@ -205,7 +205,8 @@ function Bill() {
         <div className="min-w-0">
           <p className="text-[15px] font-semibold leading-5">Bill {BILL.number}</p>
           <p className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] text-accent-ink">
-            <Sparkles size={13} className="shrink-0" /> <span className="sm:hidden">Prepared by AI</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+            <img src="/oneth-icon.svg" alt="" className="size-4 shrink-0" /> <span className="sm:hidden">Prepared by AI</span>
             <span className="hidden sm:inline">Prepared by AI from Omar&apos;s email</span>
           </p>
         </div>

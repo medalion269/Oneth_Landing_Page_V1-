@@ -15,7 +15,6 @@ import {
   ReceiptText,
   Search,
   Settings,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { AppCard, Chip, ICON, ICON_SM, ListRow } from "@/components/app/ui";
@@ -42,7 +41,7 @@ export default function Desk() {
     { scope: root },
   );
 
-  const label = `An example morning of a trading company's finance work, with fictional data. Done by AI today: ${DESK.doneToday} tasks. Waiting for Sara: ${DESK.waiting
+  const label = `An example morning of a trading company's finance work, with fictional data. oneth completed ${DESK.doneToday} tasks today. Waiting for Sara: ${DESK.waiting
     .map((w) => `${w.title}, ${w.sub}, AED ${money(w.amount)}`)
     .join("; ")}.`;
 
@@ -113,9 +112,13 @@ function DeskScreen() {
               <Search {...ICON} className="shrink-0" />
               Search bills and payments
             </span>
-            <span className="inline-flex h-10 items-center gap-2 rounded-full bg-accent-soft px-4 text-[14px] font-semibold text-accent-ink">
+            {/* oneth's status, as the app's top bar shows it: its mark, its name and what it is working on */}
+            <span className="inline-flex h-10 items-center gap-2 rounded-full bg-accent-soft pl-1.5 pr-4 text-[14px] text-accent-ink">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+              <img src="/oneth-icon.svg" alt="" className="size-7" />
+              <span className="font-semibold">oneth</span>
               <span className="live-dot size-2 rounded-full bg-accent" />
-              AI at work
+              Working on {DESK.working.length}
             </span>
             <span className="inline-flex size-10 items-center justify-center rounded-full bg-paper shadow-app">
               <Bell {...ICON} />
@@ -143,7 +146,7 @@ function TodayCard() {
   return (
     <AppCard title="Today">
       <div>
-        <p className="text-[13px] leading-[18px] text-muted">Done by AI today</p>
+        <p className="text-[13px] leading-[18px] text-muted">oneth completed today</p>
         <p className="mt-1 text-[40px] font-semibold leading-[48px] tracking-[-0.02em] tabular-nums">{DESK.doneToday} tasks</p>
         <Chip tone="accent" size="sm" className="mt-1">
           Working on {DESK.working.length} now
@@ -198,7 +201,8 @@ function BriefingCard() {
   return (
     <AppCard title="Morning briefing" wash>
       <p className="-mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-ink">
-        <Sparkles {...ICON_SM} /> oneth
+        {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+        <img src="/oneth-icon.svg" alt="" className="size-4" /> oneth
       </p>
       <div className="flex flex-col gap-3 text-[14px] leading-[21px]">
         {DESK.briefing.map((line) => (
@@ -293,14 +297,14 @@ function DeskPhone() {
         <img src="/oneth-icon.svg" alt="" className="size-8" />
         <div className="min-w-0">
           <p className="text-[15px] font-semibold leading-5">Good morning, {DESK.person}</p>
-          <p className="text-[12.5px] leading-[18px] text-muted">{DESK.doneToday} tasks done by AI today</p>
+          <p className="text-[12.5px] leading-[18px] text-muted">oneth completed {DESK.doneToday} tasks today</p>
         </div>
         <span className="ml-auto inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">{DESK.initials}</span>
       </div>
 
       <div className="bg-[linear-gradient(135deg,var(--color-accent-soft),var(--color-paper)_75%)] px-4 py-3.5">
         <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-accent-ink">
-          <Sparkles {...ICON_SM} /> oneth
+          oneth
         </p>
         <p className="mt-1.5 text-[14px] leading-[21px]">{DESK.briefing[1]}</p>
       </div>

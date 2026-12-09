@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { ArrowRight, Cable, ChartColumn, Check, FileText, Landmark, MessageCircle, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowRight, Cable, ChartColumn, Check, FileText, Landmark, MessageCircle, Search, type LucideIcon } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { BUILD } from "@/lib/home";
 import { useReveal } from "./useReveal";
@@ -157,7 +157,8 @@ function DocVisual() {
       <div className="hidden w-[220px] shrink-0 rounded-[16px] bg-paper p-3.5 shadow-app sm:block">
         <p className="text-[13px] font-semibold">Expense · Al Wasl Stationery</p>
         <p className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-accent-ink">
-          <Sparkles size={12} strokeWidth={1.75} /> Read from a photo
+          {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+          <img src="/oneth-icon.svg" alt="" className="size-3.5 shrink-0" /> Read from a photo
         </p>
         <dl className="mt-2.5 space-y-1.5 text-[12px]">
           {[
@@ -189,7 +190,8 @@ function ChatVisual() {
       </div>
       <div className="max-w-[86%] self-end rounded-[16px] rounded-tr-[4px] border border-dashed border-accent/40 bg-accent-soft px-3 py-2 text-[13px]">
         <p className="mb-1 inline-flex items-center gap-1 text-[10.5px] font-semibold text-accent-ink">
-          <Sparkles size={11} strokeWidth={1.75} /> Drafted by AI
+          {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+          <img src="/oneth-icon.svg" alt="" className="size-3.5 shrink-0" /> Drafted by AI
         </p>
         <p>Yes, AED 3,276.00 arrived on 5 Dec. Thank you!</p>
       </div>
@@ -240,7 +242,8 @@ function AskVisual() {
       </div>
       <div className="rounded-[16px] bg-paper p-3.5 shadow-app">
         <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-ink">
-          <Sparkles size={11} strokeWidth={1.75} /> From your records
+          {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon file */}
+          <img src="/oneth-icon.svg" alt="" className="size-3.5 shrink-0" /> From your records
         </p>
         <p className="mt-1 text-[22px] font-semibold leading-7 tracking-[-0.01em] tabular-nums">
           <span className="mr-1 text-[12px] font-normal text-muted">AED</span>18,420.00

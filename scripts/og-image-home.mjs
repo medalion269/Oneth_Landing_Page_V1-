@@ -1,5 +1,5 @@
 // Renders the home page's share picture, app/opengraph-image.png (1200 x 630), from the page's own fonts, tokens, logo
-// and hero line (docs/DECISIONS.md, L29, L33, L36). Re-run it when the hero line changes, then rebuild. The accounting-firm
+// and hero line (docs/DECISIONS.md, L29, L33, L36, L41, L42). Re-run it when the hero line changes, then rebuild. The accounting-firm
 // page's picture is made by scripts/og-image.mjs.
 //
 //   cd landing
@@ -19,19 +19,18 @@ const BASE = process.argv[3] ?? "http://127.0.0.1:3210";
 
 // The hero's desk (components/home/Desk.tsx, lib/home.ts DESK): Sara's morning, what waits for her, and the month-end
 // accounts in progress. Keep the rows' amounts in step with lib/home.ts.
-const card = ({ wordmark, mark, lines, chip }) => `
+const card = ({ wordmark, mark, lines }) => `
 <div class="glow"></div>
 <div class="left">
   <div class="logo">${wordmark}</div>
   <div class="mid">
-    <p class="chip-accent"><span class="dot"></span>${chip}</p>
     <h1 class="display">${lines.map((l, i) => `<span class="${i ? "muted" : ""}">${l}</span>`).join("")}</h1>
     <p class="sub">AI that does your repetitive finance work. A person approves what matters.</p>
   </div>
   <p class="foot">Free 20-minute call <span class="sep">·</span> oneth.ai</p>
 </div>
 <div class="app">
-  <div class="head">${mark}<div><p class="t">Good morning, Sara</p><p class="s">47 tasks done by AI today</p></div><span class="pill"><i></i>AI at work</span></div>
+  <div class="head">${mark}<div><p class="t">Good morning, Sara</p><p class="s">oneth completed 47 tasks today</p></div><span class="pill"><b>oneth</b><i></i>Working on 2</span></div>
   <div class="panel">
     <div class="lab"><span>Waiting for you</span><span class="warn">4 to approve</span></div>
     ${[
@@ -53,9 +52,7 @@ p,h1{margin:0}
 .left{position:absolute;left:72px;top:60px;bottom:58px;width:600px;display:flex;flex-direction:column}
 .logo svg{height:38px;width:auto;color:var(--color-ink);display:block}
 .mid{margin-top:auto;margin-bottom:auto}
-.chip-accent{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 15px;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-ink);font-size:17px;font-weight:550}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--color-accent)}
-h1.display{margin-top:22px;font-size:62px;display:flex;flex-direction:column}
+h1.display{font-size:62px;display:flex;flex-direction:column}
 .muted{color:var(--color-muted)}
 .sub{margin-top:22px;font-size:24px;line-height:1.35;color:var(--color-muted);max-width:540px;letter-spacing:-0.01em}
 .foot{font-size:19px;font-weight:550;color:var(--color-accent-ink);letter-spacing:-0.005em}
@@ -66,7 +63,8 @@ h1.display{margin-top:22px;font-size:62px;display:flex;flex-direction:column}
 .head img{width:32px;height:32px}
 .t{font-weight:600;font-size:16px;letter-spacing:-0.01em}
 .s{margin-top:2px;color:var(--color-muted);font-size:12px}
-.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:600;font-size:12px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:500;font-size:12px}
+.pill b{font-weight:650}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--color-accent)}
 .panel{background:var(--color-paper);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .panel.work{margin-top:8px}
@@ -94,10 +92,9 @@ try {
       wordmark: document.querySelector('svg[aria-label="oneth"]')?.outerHTML ?? "",
       mark: `<img src="${location.origin}/oneth-icon.svg" alt="">`,
       lines: h1 ? [...h1.children].map((s) => s.textContent.replace(/\s+/g, " ").trim()) : [],
-      chip: h1?.previousElementSibling?.textContent.trim() ?? "",
     };
   });
-  if (!info.wordmark || info.lines.length !== 2 || !info.chip) throw new Error(`Unexpected page: ${JSON.stringify(info)}`);
+  if (!info.wordmark || info.lines.length !== 2) throw new Error(`Unexpected page: ${JSON.stringify(info)}`);
   const html = `<!doctype html><html class="${info.htmlClass}"><head><meta charset="utf-8">${info.css
     .map((h) => `<link rel="stylesheet" href="${h}">`)
     .join("")}<style>${css}</style></head><body>${card(info)}</body></html>`;
