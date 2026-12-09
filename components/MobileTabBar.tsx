@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { IconArrowUpRight, IconFlow, IconGrid, IconHome, IconMail } from "./icons";
+import { IconArrowUpRight, IconFlow, IconGrid, IconHome, IconPercent } from "./icons";
 import { ScrollTrigger } from "@/lib/animations";
 import { requestFormMode, type FormMode } from "@/lib/form-mode";
 import { scrollToId } from "@/lib/scroll";
@@ -19,13 +19,13 @@ const tabs: Tab[] = [
   { label: "Home", target: "top", icon: IconHome, section: "top" },
   { label: "How it works", target: "how-it-works", icon: IconFlow, section: "how-it-works" },
   { label: "Features", target: "features", icon: IconGrid, section: "features" },
-  { label: "Waitlist", target: "pilot", icon: IconMail, mode: "waitlist", section: "pilot" },
+  { label: "Calculator", target: "capacity", icon: IconPercent, section: "capacity" },
 ];
 
 /**
  * Phones and tablets: an app-style bottom bar instead of a top menu.
  * A glass tab bar follows the section you are reading, and a round button
- * beside it applies for the pilot from anywhere on the page.
+ * beside it books a demo from anywhere on the page.
  */
 export default function MobileTabBar() {
   const ref = useRef<HTMLElement>(null);
@@ -114,15 +114,15 @@ export default function MobileTabBar() {
       </div>
 
       <a
-        href="#pilot"
-        onClick={(e) => go(e, "pilot", "pilot")}
-        aria-label="Apply for a free pilot"
+        href="#demo"
+        onClick={(e) => go(e, "demo", "pilot")}
+        aria-label="Book a demo"
         className="anim-rise grid h-[66px] w-[66px] shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_14px_30px_-10px_rgb(3_63_254/0.75),inset_0_1px_0_rgb(255_255_255/0.25)] transition-transform active:scale-95"
         style={{ "--d": "120ms" } as React.CSSProperties}
       >
         <span className="flex flex-col items-center gap-[3px]">
           <IconArrowUpRight size={20} />
-          <span className="text-[10.5px] font-semibold">Apply</span>
+          <span className="text-[10.5px] font-semibold">Demo</span>
         </span>
       </a>
     </nav>

@@ -14,8 +14,8 @@ import MobileTabBar from "@/components/MobileTabBar";
 import { FEATURES, FIRMS_DESCRIPTION, FIRMS_PATH, FIRMS_SEARCH_TITLE, FIRMS_SHARE_TITLE, ORG_ID, SITE_URL } from "@/lib/site";
 
 /**
- * oneth for UAE accounting firms: the home page of oneth.ai until 5 Dec 2026, kept here unchanged (docs/DECISIONS.md,
- * L33). Its share picture is the opengraph-image.png beside this file (scripts/og-image.mjs).
+ * oneth for UAE accounting firms: the home page of oneth.ai until 5 Dec 2026, kept here (docs/DECISIONS.md, L33); since
+ * L45 its one ask is a demo. Its share picture is the opengraph-image.png beside this file (scripts/og-image.mjs).
  */
 export const metadata: Metadata = {
   title: FIRMS_SEARCH_TITLE,

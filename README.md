@@ -4,7 +4,7 @@ The public site for oneth. Two pages (`../docs/DECISIONS.md`, L33, L36):
 
 - **`/`**: AI for the finance work of any business (bills, payments, the bank, VAT records, the month-end). One ask, a free 20-minute call: a short form, then Calendly.
 - **`/accounting-firms`**: oneth for UAE accounting and bookkeeping firms, the home page until 5 Dec 2026, kept
-  unchanged, for pilot applications and waitlist signups (git tag `landing-v1-accounting-firms` is that page as it was live).
+  with one ask, a demo request (git tag `landing-v1-accounting-firms` is that page as it was live).
 
 It lives in `landing/` of the oneth repo, as its own app next to the firm's app (`../frontend`) and the API (`../backend`).
 
@@ -148,7 +148,7 @@ components/            the accounting-firm page and the shared parts
   app/ui.tsx            the app's building blocks (rail, top bar, cards, chips, rows, pills) for the mockups
   Features.tsx          six feature cards, supported tools, UAE data commitment
   CapacityCheck.tsx     the calculator: five questions, the results, and the PDF report for an email
-  PilotForm.tsx         pilot application + waitlist tabs
+  PilotForm.tsx         the demo request form (type "pilot" on the wire)
   Footer.tsx            links and legal line over dunes at sunrise (the sun and its rays rise as the page ends)
   Documents.tsx         invoice, receipt, statement and PDF mockups
   Stage.tsx             fixed-size design canvas scaled to fit (used by pinned scenes)

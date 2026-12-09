@@ -11,7 +11,7 @@ import "./calendly-booking.css";
  * Calendly's postMessage events (page height, event scheduled). Styles live in calendly-booking.css (classes cb-*).
  */
 
-/** The pilot call on Calendly (20 minutes), the default event. The home page passes its own (`url`, lib/site.ts). */
+/** The accounting-firm page's demo call on Calendly (20 minutes), the default event. The home page passes its own (`url`, lib/site.ts). */
 export const CALENDLY_URL = "https://calendly.com/oneth/oneth-pilot-call";
 const SCRIPT_SRC = "https://assets.calendly.com/assets/external/widget.js";
 
@@ -186,8 +186,8 @@ export function CalendlyModal({
   prefill,
   onBooked,
   brand,
-  title = "Book your pilot call",
-  bookedTitle = "Your pilot call is booked",
+  title = "Book your demo",
+  bookedTitle = "Your demo is booked",
   duration = "20 minutes",
   url = CALENDLY_URL,
 }: {
@@ -202,7 +202,7 @@ export function CalendlyModal({
   title?: string;
   bookedTitle?: string;
   duration?: string;
-  /** The Calendly event; the pilot call unless given. */
+  /** The Calendly event; the demo call unless given. */
   url?: string;
 }) {
   const titleId = useId();

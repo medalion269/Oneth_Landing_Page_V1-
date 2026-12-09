@@ -1,5 +1,5 @@
-/** Lets any "Apply" or "Join waitlist" link switch the form tab before scrolling to it. */
-export type FormMode = "pilot" | "waitlist";
+/** Lets any "Book a demo" link reset the demo form before scrolling to it. "pilot" is the form's type on the wire (/api/apply). */
+export type FormMode = "pilot";
 
 const EVENT = "oneth:form-mode";
 

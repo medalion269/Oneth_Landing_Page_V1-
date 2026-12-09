@@ -86,9 +86,9 @@ function toEmail(raw: Submission) {
   if (data.type === "pilot") {
     const size = FIRM_SIZES.find((s) => s.value === data.firmSize)?.label ?? data.firmSize;
     return {
-      subject: `Pilot application: ${data.firmName} (${data.fullName})`,
+      subject: `Demo request: ${data.firmName} (${data.fullName})`,
       text: [
-        "New pilot application from oneth.ai",
+        "New demo request from oneth.ai/accounting-firms",
         "",
         `Name:      ${data.fullName}`,
         `Email:     ${data.email}`,

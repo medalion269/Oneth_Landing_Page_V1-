@@ -74,11 +74,8 @@ export default function Navbar() {
                 Sign in
               </a>
             )}
-            <a href="#pilot" onClick={(e) => go(e, "waitlist")} className="inline-flex whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-medium text-ink">
-              Join waitlist
-            </a>
-            <a href="#pilot" onClick={(e) => go(e, "pilot")} className="btn btn-primary min-h-10! whitespace-nowrap px-4! text-[14px]!">
-              Apply for a free pilot
+            <a href="#demo" onClick={(e) => go(e, "pilot")} className="btn btn-primary min-h-10! whitespace-nowrap px-4! text-[14px]!">
+              Book a demo
               <IconArrowRight size={15} />
             </a>
           </div>

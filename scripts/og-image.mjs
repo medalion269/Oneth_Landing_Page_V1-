@@ -29,7 +29,7 @@ const card = ({ wordmark, lines, chip }) => `
     <h1 class="display">${lines.map((l, i) => `<span class="${i ? "muted" : ""}">${l}</span>`).join("")}</h1>
     <p class="sub">oneth prepares the bookkeeping. Your team approves every entry.</p>
   </div>
-  <p class="foot">Free pilot <span class="sep">·</span> oneth.ai</p>
+  <p class="foot">Book a demo <span class="sep">·</span> oneth.ai</p>
 </div>
 <div class="app">
   <div class="head">

@@ -43,7 +43,7 @@ export const FIRMS_SHARE_TITLE = "oneth · Grow your client base. Not your payro
 
 /** About 155 characters, so search results show all of it. */
 export const FIRMS_DESCRIPTION =
-  "oneth prepares the bookkeeping for accounting firms in the UAE: invoices, bank reconciliation and VAT. Your team approves every entry. Apply for a free pilot.";
+  "oneth prepares the bookkeeping for accounting firms in the UAE: invoices, bank reconciliation and VAT. Your team approves every entry. Book a demo.";
 
 /** The six features, as the Features section names them. Keep in step with `features` in components/Features.tsx (a
  *  client module, so the server can't import its array). */

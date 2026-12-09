@@ -8,7 +8,7 @@ const links = [
   { href: "#review", label: "Review" },
   { href: "#features", label: "Features" },
   { href: "#capacity", label: "Calculator" },
-  { href: "#pilot", label: "Free pilot" },
+  { href: "#demo", label: "Book a demo" },
 ];
 
 const linkCls = "inline-flex min-h-8 items-center text-muted transition-colors hover:text-ink";
@@ -53,7 +53,7 @@ export default function Footer() {
           <p>
             © 2026 <Brand />. oneth.ai
           </p>
-          <p>Pre-launch. Pilot spots for UAE firms are limited.</p>
+          <p>For accounting and bookkeeping firms in the UAE.</p>
         </div>
       </div>
       {/* The box keeps the scene's proportions (1600 x 520) from 1024 to 1960 wide, so the top of the sky,

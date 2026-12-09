@@ -409,18 +409,18 @@ function Results({ firm, onChange }: { firm: Firm; onChange: () => void }) {
 
       <div className="flex flex-col gap-4 border-t border-line p-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="text-[14px] leading-relaxed text-muted">
-          <span className="font-medium text-ink">See it on your own clients.</span> A free one-month pilot shows what <Brand /> takes off your
-          team&apos;s month.
+          <span className="font-medium text-ink">See it on your own clients.</span> Book a demo and we&apos;ll show you what <Brand /> takes off
+          your team&apos;s month.
         </p>
         <a
-          href="#pilot"
+          href="#demo"
           onClick={(e) => {
             requestFormMode("pilot");
             onAnchorClick(e);
           }}
           className="btn btn-primary shrink-0"
         >
-          Apply for a free pilot <IconArrowRight size={16} />
+          Book a demo <IconArrowRight size={16} />
         </a>
       </div>
 
