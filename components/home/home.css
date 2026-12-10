@@ -106,8 +106,8 @@
 }
 
 /* How we keep it safe (Promises.tsx, lib/home-animations.ts, L49): on large screens the three cards start as one
-   picture of the app at work, split apart and turn over into the promises. The slices and the picture's frame are
-   drawn only while that scene runs (the timeline sets data-flip on the section); everywhere else, and with reduced
+   blue oneth panel, split apart and turn over into the promises. The panel's pieces and its frame are drawn only
+   while that scene runs (the timeline sets data-flip on the section); everywhere else, and with reduced
    motion, the cards are plain. */
 .promise-slice,
 .promise-frame {
@@ -127,6 +127,11 @@
 .promises[data-flip] .promise-slice {
   display: block;
   transform: rotateY(180deg);
+  /* The panel's field: ruled lines over the oneth blue, darkening a little downwards. Both run the same in every
+     piece, so the field is unbroken across the cuts */
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 27px, rgb(255 255 255 / 0.08) 27px 28px),
+    linear-gradient(to bottom, var(--color-accent), var(--color-accent-ink));
 }
 .promises[data-flip] .promise-frame {
   display: block;

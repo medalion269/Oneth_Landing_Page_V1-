@@ -192,12 +192,14 @@ const SHORT_DESKTOP_MEDIA = "(min-width: 1024px) and (max-height: 699.98px) and 
 
 /** The cards' corner radius (the .card class) */
 const CARD_RADIUS = 16;
-const SLICE_SHADOW_OFF = "0px 0px 0px 1px rgba(24, 24, 27, 0), 0px 18px 36px -20px rgba(24, 24, 27, 0)";
+// The shadow starts with no size as well as no colour: a blurred one, even unseen, lightens each cut in Edge while the
+// slices are joined
+const SLICE_SHADOW_OFF = "0px 0px 0px 0px rgba(24, 24, 27, 0), 0px 0px 0px 0px rgba(24, 24, 27, 0)";
 const SLICE_SHADOW_ON = "0px 0px 0px 1px rgba(24, 24, 27, 0.08), 0px 18px 36px -20px rgba(24, 24, 27, 0.4)";
 
 /**
- * How we keep it safe (components/home/Promises.tsx, L49): the three cards start as one picture of the app at work
- * (each card's back holds a third of it), split apart, then turn over one after another into the promises, leaning a
+ * How we keep it safe (components/home/Promises.tsx, L49): the three cards start as one blue oneth panel (each
+ * card's back holds a third of it), split apart, then turn over one after another into the promises, leaning a
  * little as they turn and landing flat at full size. The finished markup is the three cards, face up.
  */
 function promisesTimeline(root: HTMLElement) {
@@ -220,11 +222,12 @@ function promisesTimeline(root: HTMLElement) {
   const flush = [`${r} 0px 0px ${r}`, "0px 0px 0px 0px", `0px ${r} ${r} 0px`];
 
   // fromTo draws each starting state as soon as the scene is set up, so the picture is whole before it scrolls in
-  // 1 the picture splits into three (the outer slices start pulled in over the gaps)
+  // 1 the picture splits into three (the outer slices start pulled in over the gaps, and 2px further, so they overlap:
+  //   edges that only meet, or overlap by less, let the page through at a fraction of a pixel, a pale line down the cut)
   tl.fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "none" }, 0.3)
     .fromTo(stage, { scale: 1.04, transformOrigin: "50% 50%" }, { scale: 0.95, duration: 0.8, ease: "power2.inOut" }, 0.3)
-    .fromTo(left, { x: gap }, { x: -spread, duration: 0.8, ease: "power2.inOut" }, 0.3)
-    .fromTo(right, { x: -gap }, { x: spread, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(left, { x: gap + 2 }, { x: -spread, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(right, { x: -gap - 2 }, { x: spread, duration: 0.8, ease: "power2.inOut" }, 0.3)
     .fromTo(
       slices,
       { borderRadius: (i: number) => flush[i], boxShadow: SLICE_SHADOW_OFF },

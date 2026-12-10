@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { ListChecks, LockKeyhole, UserCheck, type LucideIcon } from "lucide-react";
+import { BrandMark } from "@/components/Brand";
 import SectionHeading from "@/components/SectionHeading";
 import { useGSAP } from "@/lib/animations";
 import { promisesAnimation } from "@/lib/home-animations";
@@ -14,9 +15,9 @@ const PICTURES: Record<(typeof PROMISES)[number]["icon"], () => ReactNode> = { a
  * How we keep it safe: three promises, each one something we do, not a certification, and each shown by what it looks
  * like in the work (fictional; docs/DECISIONS.md, L34).
  *
- * On large screens the three cards start as one picture of the app at work (the product film's still, which the page
- * shows just above), split apart and turn over into the promises as you scroll (L49). The markup is the finished
- * cards; the picture's three slices sit on the cards' backs and are drawn only while that scene runs (home.css).
+ * On large screens the three cards start as one blue oneth panel, split apart and turn over into the promises as you
+ * scroll (L49). The markup is the finished cards; the panel's three pieces sit on the cards' backs and are drawn only
+ * while that scene runs (home.css).
  */
 export default function Promises() {
   const root = useRef<HTMLElement>(null);
@@ -61,18 +62,8 @@ export default function Promises() {
                       <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">{p.body}</p>
                     </div>
                   </div>
-                  <div aria-hidden data-slice className="promise-slice absolute inset-0 overflow-hidden rounded-2xl">
-                    {/* The film's still, cropped to the top of the overview: lazy, so it loads near the screen and only
-                        where the scene runs (the slice isn't drawn elsewhere), sharing Proof's copy just above */}
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a still already on the page, cut in three */}
-                    <img
-                      src="/proof-film-large-poster.jpg"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute inset-y-0 h-full w-[300%] max-w-none object-cover object-[50%_4%]"
-                      style={{ left: `${-100 * i}%` }}
-                    />
+                  <div aria-hidden data-slice className="promise-slice absolute inset-0 overflow-hidden rounded-2xl text-paper antialiased">
+                    <PanelPiece piece={i} />
                   </div>
                 </li>
               );
@@ -82,6 +73,26 @@ export default function Promises() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * One piece of the blue panel the cards start as. The panel is drawn for the two cuts: its ruled blue field (home.css)
+ * is the same in every piece, so it runs on unbroken, and each piece holds its own whole part: a line at the top of the
+ * outer two (on short screens the pieces turn before their lower half is on the screen), the oneth mark in the middle.
+ */
+function PanelPiece({ piece }: { piece: number }) {
+  if (piece === 1) {
+    return (
+      <div className="grid h-full place-items-center">
+        <BrandMark size={112} className="rounded-[25px] shadow-float" />
+      </div>
+    );
+  }
+  return (
+    <p className={`p-7 text-[14px] font-medium text-paper/75 ${piece === 2 ? "text-right" : ""}`}>
+      {piece === 0 ? "AI takes the busywork." : "You make the calls."}
+    </p>
   );
 }
 
