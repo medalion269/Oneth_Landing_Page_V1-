@@ -62,7 +62,17 @@ export default function Promises() {
                     </div>
                   </div>
                   <div aria-hidden data-slice className="promise-slice absolute inset-0 overflow-hidden rounded-2xl">
-                    <div className="promise-shot absolute inset-y-0 w-[300%]" style={{ left: `${-100 * i}%` }} />
+                    {/* The film's still, cropped to the top of the overview: lazy, so it loads near the screen and only
+                        where the scene runs (the slice isn't drawn elsewhere), sharing Proof's copy just above */}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a still already on the page, cut in three */}
+                    <img
+                      src="/proof-film-large-poster.jpg"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-y-0 h-full w-[300%] max-w-none object-cover object-[50%_4%]"
+                      style={{ left: `${-100 * i}%` }}
+                    />
                   </div>
                 </li>
               );

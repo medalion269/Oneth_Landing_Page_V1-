@@ -133,7 +133,3 @@
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-soft);
 }
-/* The film's still (Proof.tsx shows it just above, so it is already loaded), cropped to the top of the overview */
-.promise-shot {
-  background: url("/proof-film-large-poster.jpg") 50% 4% / cover no-repeat;
-}

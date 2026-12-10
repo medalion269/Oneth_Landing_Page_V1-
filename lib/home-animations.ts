@@ -198,7 +198,7 @@ const SLICE_SHADOW_ON = "0px 0px 0px 1px rgba(24, 24, 27, 0.08), 0px 18px 36px -
 /**
  * How we keep it safe (components/home/Promises.tsx, L49): the three cards start as one picture of the app at work
  * (each card's back holds a third of it), split apart, then turn over one after another into the promises, leaning a
- * little as they turn and landing flat. The finished markup is the three cards, face up.
+ * little as they turn and landing flat at full size. The finished markup is the three cards, face up.
  */
 function promisesTimeline(root: HTMLElement) {
   const tl = gsap.timeline();
@@ -212,6 +212,9 @@ function promisesTimeline(root: HTMLElement) {
   // The gap between the cards (16px on large screens), read once: values recomputed on refresh would become the
   // "before" state that tearing the scene down restores
   const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+  // How far the outer cards move out: 28px, or half the side margin where it is narrow (1024px), so that leaning and
+  // turning in perspective they stay on the screen
+  const spread = Math.min(28, Math.round(row.getBoundingClientRect().left / 2));
   const r = `${CARD_RADIUS}px`;
   // Flush, the slices' inner corners are square, so the three read as one picture
   const flush = [`${r} 0px 0px ${r}`, "0px 0px 0px 0px", `0px ${r} ${r} 0px`];
@@ -219,9 +222,9 @@ function promisesTimeline(root: HTMLElement) {
   // fromTo draws each starting state as soon as the scene is set up, so the picture is whole before it scrolls in
   // 1 the picture splits into three (the outer slices start pulled in over the gaps)
   tl.fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "none" }, 0.3)
-    .fromTo(stage, { scale: 1.04, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.8, ease: "power2.inOut" }, 0.3)
-    .fromTo(left, { x: gap }, { x: -28, duration: 0.8, ease: "power2.inOut" }, 0.3)
-    .fromTo(right, { x: -gap }, { x: 28, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(stage, { scale: 1.04, transformOrigin: "50% 50%" }, { scale: 0.95, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(left, { x: gap }, { x: -spread, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(right, { x: -gap }, { x: spread, duration: 0.8, ease: "power2.inOut" }, 0.3)
     .fromTo(
       slices,
       { borderRadius: (i: number) => flush[i], boxShadow: SLICE_SHADOW_OFF },
@@ -233,7 +236,9 @@ function promisesTimeline(root: HTMLElement) {
   cards.forEach((card, i) => {
     tl.fromTo(card, { rotationY: -180 }, { rotationY: 0, duration: 1, ease: "power2.inOut" }, 1.15 + i * 0.1);
   });
-  tl.to(left, { x: 0, duration: 1, ease: "power2.inOut" }, 1.15)
+  // (the picture shrinks a little as it splits, and the cards grow back to size as they land)
+  tl.to(stage, { scale: 1, duration: 1.2, ease: "power2.inOut" }, 1.15)
+    .to(left, { x: 0, duration: 1, ease: "power2.inOut" }, 1.15)
     .to(right, { x: 0, duration: 1, ease: "power2.inOut" }, 1.35)
     .to(left, { rotation: -4, duration: 0.5, ease: "sine.out", yoyo: true, repeat: 1 }, 1.15)
     .to(right, { rotation: 4, duration: 0.5, ease: "sine.out", yoyo: true, repeat: 1 }, 1.35)
