@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarDays, Check, Plus, X } from "lucide-react";
+import { ArrowRight, Check, Plus, X } from "lucide-react";
 import { JOBS, jobLabel } from "@/lib/home";
 import AnchorLink from "./AnchorLink";
 import { usePicks } from "./Picks";
@@ -8,8 +8,9 @@ import { useReveal } from "./useReveal";
 
 /**
  * "What eats your team's week?": finance work every business has, as chips to tick. Beside them (below on phones) the free
- * call's agenda fills in as they are ticked, and the ticks travel to the call form, so the first call starts from the
- * visitor's own list. Examples of finance work, not a list of industries served.
+ * call's agenda prints as a slip, a line for each job ticked, ending "Cost AED 0.00" (L50), and the ticks travel to the
+ * call form, so the first call starts from the visitor's own list. Examples of finance work, not a list of industries
+ * served.
  */
 export default function Hours() {
   const root = useReveal<HTMLElement>();
@@ -18,7 +19,7 @@ export default function Hours() {
 
   return (
     <section ref={root} id="hours" aria-labelledby="hours-title" className="relative py-14 sm:py-28">
-      <div className="container-x grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+      <div className="container-x grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <div>
           <div data-heading>
             <p className="eyebrow">Where the hours go</p>
@@ -58,66 +59,92 @@ export default function Hours() {
           </ul>
         </div>
 
-        <div data-reveal className="lg:sticky lg:top-28">
+        <div data-reveal className="min-w-0 lg:sticky lg:top-28">
           <div className="rounded-[24px] border border-line bg-paper p-5 shadow-lift sm:p-6">
-            <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink">
-                <CalendarDays size={18} strokeWidth={1.75} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[16px] font-semibold leading-6 tracking-[-0.01em]">Your free call</p>
-                <p className="text-[13.5px] text-muted">20 minutes, on a day that suits you</p>
+            {/* The printer: a dark bar with the slot the slip comes out of. It gives a short buzz each time a line is added. */}
+            <div key={n} className={`relative z-10 rounded-[16px] bg-ink px-4 pb-3 pt-3 ${n ? "printer-buzz" : ""}`}>
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-paper/60">
+                <span>Your free call</span>
+                <span className="flex items-center gap-1.5">
+                  <span className={`size-1.5 rounded-full ${n ? "bg-ok" : "bg-paper/30"}`} />
+                  {n ? `${n} on the list` : "Ready"}
+                </span>
               </div>
+              <div className="mx-auto mt-3 h-1.5 w-[86%] rounded-full bg-black/70" />
             </div>
 
-            <p className="mt-5 border-t border-line-soft pt-4 text-[12.5px] font-medium uppercase tracking-[0.06em] text-faint">What we’ll look at</p>
-            <p aria-live="polite" className="sr-only">
-              {n === 0 ? "Your call list is empty." : `Your call list has ${n} ${n === 1 ? "item" : "items"}.`}
-            </p>
-            {n === 0 ? (
-              <div className="mt-3">
-                {/* Below the jobs (phones, tablets) the empty list is one line; beside them, three empty rows to fill */}
-                <p className="rounded-[14px] border border-dashed border-line px-3.5 py-3 text-[14px] text-muted lg:hidden">Tick the work above to start your list.</p>
-                <ul aria-hidden className="hidden space-y-2 lg:block">
-                  {[78, 62, 70].map((w, i) => (
-                    <li key={w} className="flex h-11 items-center gap-3 rounded-[14px] border border-dashed border-line px-3">
-                      <span className="grid size-6 place-items-center rounded-full bg-line-soft text-[12px] font-semibold text-faint">{i + 1}</span>
-                      <span className="h-2 rounded-full bg-line-soft" style={{ width: `${w}%` }} />
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 hidden text-[14px] text-muted lg:block">Tick the work on the left to start your list.</p>
-              </div>
-            ) : (
-              <>
-                <ol className="mt-3 space-y-2">
+            <div className="relative mx-auto -mt-2 w-[84%] drop-shadow-[0_6px_10px_rgb(24_24_27/0.12)]">
+            <div className="slip bg-white px-5 pb-7 pt-6 font-mono text-[12px] leading-[17px] text-ink">
+              <p className="text-center text-[12.5px] font-semibold tracking-[0.18em]">ONETH · FREE CALL</p>
+              <p className="text-center text-muted">20 minutes, a day that suits you</p>
+              <Rule />
+              <p className="text-[11px] uppercase tracking-[0.12em] text-muted">What we’ll look at</p>
+              <p aria-live="polite" className="sr-only">
+                {n === 0 ? "Your call list is empty." : `Your call list has ${n} ${n === 1 ? "item" : "items"}.`}
+              </p>
+              {n === 0 ? (
+                <p className="py-[3px] text-faint">
+                  <span className="lg:hidden">Tick the work above to print your list.</span>
+                  <span className="hidden lg:inline">Tick the work on the left to print your list.</span>
+                </p>
+              ) : (
+                <ol className="mt-1.5">
                   {picks.map((id, i) => (
-                    <li key={id} className="agenda-in flex min-h-11 items-center gap-3 rounded-[14px] bg-line-soft py-1.5 pl-3 pr-1.5 text-[14.5px]">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-semibold text-paper tabular-nums">{i + 1}</span>
-                      <span className="min-w-0 flex-1 font-medium">{jobLabel(id)}</span>
-                      <button
-                        type="button"
-                        onClick={() => remove(id)}
-                        aria-label={`Remove ${jobLabel(id)}`}
-                        className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-paper hover:text-ink"
-                      >
-                        <X size={15} strokeWidth={2} />
-                      </button>
+                    <li key={id} className="slip-line grid">
+                      <span className="flex min-h-0 items-center gap-2 overflow-hidden py-[3px]">
+                        <span className="w-4 shrink-0 tabular-nums text-muted">{i + 1}</span>
+                        <span className="min-w-0 flex-1 truncate">{jobLabel(id)}</span>
+                        <button
+                          type="button"
+                          onClick={() => remove(id)}
+                          aria-label={`Remove ${jobLabel(id)}`}
+                          className="grid size-7 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-line-soft hover:text-ink"
+                        >
+                          <X size={13} strokeWidth={2} />
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ol>
-                <p className="mt-3 text-[14px] text-muted">
-                  {n} ticked. We’ll bring ideas for {n === 1 ? "it" : "each one"} to the call.
-                </p>
-              </>
-            )}
+              )}
+              <Rule />
+              <p className="flex justify-between text-muted">
+                <span>Items</span>
+                <span className="tabular-nums">{n}</span>
+              </p>
+              <p className="mt-0.5 flex justify-between text-[13.5px] font-semibold">
+                <span>Cost</span>
+                <span className="tabular-nums">AED 0.00</span>
+              </p>
+              <Barcode />
+              <p className="mt-2 text-center text-muted">No commitment</p>
+            </div>
+            </div>
 
-            <AnchorLink href="#book" className={`btn mt-5 w-full ${n ? "btn-primary" : "btn-ghost"}`}>
+            <AnchorLink href="#book" className={`btn mt-6 w-full ${n ? "btn-primary" : "btn-ghost"}`}>
               Book a free call <ArrowRight size={16} strokeWidth={2} />
             </AnchorLink>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** A dashed rule across the slip. */
+function Rule() {
+  return <p aria-hidden className="my-2 overflow-hidden whitespace-nowrap text-faint">{"- ".repeat(48)}</p>;
+}
+
+/** Bar widths in px, read from the word ONETH (each letter's code, its bits as thin and thick bars). Decoration only. */
+const BARS = Array.from("ONETH").flatMap((c) => Array.from(c.charCodeAt(0).toString(2)).map((b) => (b === "1" ? 3 : 1)));
+
+function Barcode() {
+  return (
+    <div aria-hidden className="mt-4 flex h-8 justify-center gap-[2px]">
+      {BARS.map((w, i) => (
+        <span key={i} className="bg-ink" style={{ width: w }} />
+      ))}
+    </div>
   );
 }

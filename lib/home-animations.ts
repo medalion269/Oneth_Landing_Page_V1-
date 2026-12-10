@@ -103,7 +103,8 @@ export function deskAnimation(root: HTMLElement) {
 
 /**
  * The bill scene: 1 the supplier's email arrives, 2 its details light up, 3 the bill fills in with its checks,
- * 4 a person approves it. The finished markup shows the approved bill; this builds it up from the email.
+ * 4 a person approves it and signs it (L50). The finished markup shows the approved, signed bill; this builds it up from
+ * the email.
  */
 function billTimeline(root: HTMLElement) {
   const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
@@ -119,6 +120,7 @@ function billTimeline(root: HTMLElement) {
   const done = $$(root, "[data-done]");
   const approve = $$(root, "[data-approve]");
   const actions = $$(root, "[data-actions]");
+  const sign = $$<SVGPathElement>(root, "[data-sign]");
 
   tl.set([...steps(2), ...steps(3), ...steps(4)], { opacity: 0 })
     .set(highlights, { backgroundColor: "rgba(3, 63, 254, 0)", boxShadow: "inset 0 0 0 1.25px rgba(3, 63, 254, 0)" })
@@ -129,7 +131,8 @@ function billTimeline(root: HTMLElement) {
     .set(waiting, { opacity: 0 })
     .set(reading, { opacity: 1 })
     .set(done, { opacity: 0, y: 8 })
-    .set(actions, { opacity: 0.35 });
+    .set(actions, { opacity: 0.35 })
+    .set(sign, { strokeDashoffset: 1 });
 
   // 2: the details are read
   tl.to(steps(2), { opacity: 1, duration: 0.3 }, 0.2)
@@ -154,6 +157,8 @@ function billTimeline(root: HTMLElement) {
     .to(actions, { opacity: 0, duration: 0.2 }, 3.95)
     .to(approved, { opacity: 1, duration: 0.25 }, 3.95)
     .to(done, { opacity: 1, y: 0, duration: 0.4 }, 4.05)
+    // and signs it, letter by letter (L50)
+    .to(sign, { strokeDashoffset: 0, duration: 0.45, stagger: 0.12, ease: "none" }, 4.3)
     .to({}, { duration: 0.4 });
   return tl;
 }
@@ -184,6 +189,40 @@ export function workflowAnimation(root: HTMLElement) {
     ScrollTrigger.create({ trigger: scene, start: "top 75%", end: "bottom 55%", scrub: 1, animation: tl });
   });
 
+  return mm;
+}
+
+/**
+ * How we work (components/home/Steps.tsx, L50): the line behind the step numbers fills as the steps scroll past, its tip
+ * held at 60% of the screen, and each number turns dark as the tip reaches it. The markup is the full line with every
+ * number dark; this starts them empty. Every screen size that allows motion.
+ */
+export function stepsAnimation(rail: HTMLElement) {
+  const mm = gsap.matchMedia();
+  mm.add(MEDIA.motion, () => {
+    const fill = rail.querySelector<HTMLElement>("[data-rail-fill]");
+    if (fill) {
+      gsap.fromTo(
+        fill,
+        { scaleY: 0 },
+        { scaleY: 1, ease: "none", scrollTrigger: { trigger: rail, start: "top 60%", end: "bottom 60%", scrub: 0.4, invalidateOnRefresh: true } },
+      );
+    }
+    $$(rail, "[data-rail-step]").forEach((step) => {
+      gsap.fromTo(
+        step,
+        { backgroundColor: "#f8f7f4", borderColor: "#e8e7e4", color: "#71717a" },
+        {
+          backgroundColor: "#18181b",
+          borderColor: "#18181b",
+          color: "#ffffff",
+          duration: 0.25,
+          ease: "power1.out",
+          scrollTrigger: { trigger: step, start: "center 60%", toggleActions: "play none none reverse" },
+        },
+      );
+    });
+  });
   return mm;
 }
 

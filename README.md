@@ -124,10 +124,10 @@ app/
 components/home/         the home page (L33, L34; phones tidied in L35; finance work only since L36)
   HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, then the desk
   Desk.tsx              the hero's picture: a trading company's finance work done by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own one-card layout on phones
-  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick (a two-column checklist on phones), filling the free call's agenda; the ticks travel to the form
+  Hours.tsx, Picks.tsx  "What eats your team's week?": jobs to tick (a two-column checklist on phones); the free call's agenda prints as a slip, a line per job; the ticks travel to the form
   Workflow.tsx          the one pinned scene: a supplier's email (and its printed tax invoice) becomes a bill that a person approves, with a price rise flagged
   Build.tsx             what we build: a bento of small examples of finance work; on phones one row to swipe
-  Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (the words, then a film of the app: from 1024px public/proof-film-large.mp4 at the content width, never taller than the screen, made in proof-film/, kept local; on phones hero-film.mp4 from its first close-up; stills proof-film-large-poster.jpg and proof-film-poster.jpg), trust (each promise shown), questions
+  Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (the words, then the film's first frame with a "Watch it work" button; the film opens over the page: from 1024px public/proof-film-large.mp4, made in proof-film/, kept local; on phones hero-film.mp4 from its first close-up; stills proof-film-large-poster.jpg and proof-film-poster.jpg), trust (each promise shown), questions (beside a sticky heading)
   BookCall.tsx          the call form, then the Calendly window; "Open the calendar" books without the form
   MobileCta.tsx, HomeFooter.tsx, home.css  the phone bottom bar; the footer (the dunes); the page's own CSS
 components/            the accounting-firm page and the shared parts
@@ -155,7 +155,7 @@ components/            the accounting-firm page and the shared parts
   Brand.tsx             the oneth name, wordmark and icon (shared with the app)
 lib/
   animations.ts         every scroll timeline of the accounting-firm page, one function per section
-  home-animations.ts    the home page's reveals, the desk's lean, its bill scene and the promises turning over
+  home-animations.ts    the home page's reveals, the desk's lean, its bill scene (Sara signs it), the steps' line and the promises turning over
   home.ts               the home page's words, jobs and its worked example (amounts and VAT in code)
   app-url.ts            where the "Sign in" links point
   capacity.ts           the calculator's arithmetic (whole minutes and dirhams, no DOM)

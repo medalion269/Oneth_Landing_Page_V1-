@@ -28,19 +28,6 @@
   }
 }
 
-/* The call's agenda (Hours.tsx): a ticked job slides into the list */
-@keyframes agenda-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .agenda-in {
-    animation: agenda-in 0.4s var(--ease-out-expo) both;
-  }
-}
-
 /* The bill scene: details in the supplier's email, lit as the AI reads them (lib/home-animations.ts) */
 .mail-hl {
   border-radius: 5px;
@@ -137,4 +124,88 @@
   display: block;
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-soft);
+}
+
+/* The hero's hand-drawn underline under "headcount." (HomeHero.tsx, L50): drawn once the headline's words have risen
+   in. The markup is the drawn line, so reduced motion shows it still. */
+.hero-underline path {
+  stroke-width: max(2.5px, 0.055em);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@keyframes hero-underline {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-underline path {
+    animation: hero-underline 0.8s cubic-bezier(0.65, 0, 0.35, 1) both 1.3s;
+  }
+}
+
+/* The film over the page (Proof.tsx, L50): a native <dialog>, so it sits in the top layer above the top bar and the
+   phone's bottom bar */
+@media (prefers-reduced-motion: no-preference) {
+  .film-dialog[open] {
+    animation: film-in 0.4s var(--ease-out-expo) both;
+  }
+  .film-dialog[open]::backdrop {
+    animation: film-backdrop 0.3s ease-out both;
+  }
+}
+@keyframes film-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes film-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Where the hours go (Hours.tsx, L50): the call's agenda as a printed slip. Its bottom edge is torn in small scallops;
+   each new line feeds in from under the printer, which gives a short buzz. */
+.slip {
+  --scallop: 5px;
+  mask:
+    radial-gradient(circle at 50% 100%, transparent calc(var(--scallop) - 0.5px), #000 var(--scallop)) bottom / calc(var(--scallop) * 2) var(--scallop) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--scallop) + 0.5px) no-repeat;
+}
+@keyframes slip-line {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+@keyframes printer-buzz {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-0.6px);
+  }
+  40% {
+    transform: translateX(0.7px);
+  }
+  60% {
+    transform: translateX(-0.5px);
+  }
+  80% {
+    transform: translateX(0.4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip-line {
+    animation: slip-line 0.35s var(--ease-out-expo) both;
+  }
+  .printer-buzz {
+    animation: printer-buzz 0.32s linear 1;
+  }
 }

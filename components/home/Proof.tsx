@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, Play, X } from "lucide-react";
 import Brand from "@/components/Brand";
 import { FIRMS_PATH } from "@/lib/site";
 import { useReveal } from "./useReveal";
 
 /**
- * Proof without testimonials: our own product (docs/DECISIONS.md, L34, L37, L38, L39). A silent film of oneth for
+ * Proof without testimonials: our own product (docs/DECISIONS.md, L34, L37, L38, L39, L50). A silent film of oneth for
  * accounting firms at work (fictional data): on phones the accounting-firm page's own film (public/hero-film.mp4), and
- * from 1024px a 16:10 cut of it (public/proof-film-large.mp4, landing/proof-film/, kept local), as large as the content
- * width, whole on the screen. Then a link to that page.
+ * from 1024px a 16:10 cut of it (public/proof-film-large.mp4, landing/proof-film/, kept local). Since L50 the page shows
+ * its first frame with a "Watch it work" button, and the film opens over the page with its controls, so nothing plays
+ * or downloads until asked. Then a link to that page.
  */
 export default function Proof() {
   const root = useReveal<HTMLElement>();
@@ -54,10 +55,7 @@ export default function Proof() {
 
         {/* Phones: a card under the words. From 1024px: the content width, 16:10, but never taller than the screen
             below the top bar, so the whole film and its captions fit on screen (L39) */}
-        <div
-          data-reveal
-          className="mx-auto mt-10 w-full max-w-[440px] overflow-hidden rounded-app-card border border-line bg-canvas shadow-lift lg:mt-14 lg:w-[min(100%,calc((100svh_-_8rem)_*_1.6))] lg:max-w-none lg:rounded-[22px] lg:shadow-float"
-        >
+        <div data-reveal className="mx-auto mt-10 w-full max-w-[440px] lg:mt-14 lg:w-[min(100%,calc((100svh_-_8rem)_*_1.6))] lg:max-w-none">
           <ProofFilm />
         </div>
       </div>
@@ -78,81 +76,85 @@ const FILMS = {
 };
 
 /**
- * The film loads only when it comes near the screen, plays while on it and pauses off it; a window resized across
- * 1024px swaps to the other film. With reduced motion it is never fetched and the still stays. The stills are a
- * <picture>, so each screen downloads only its own (a poster in the HTML would be fetched on both); when the film
- * is about to load, the video also gets that same still as its poster, so a browser that blocks autoplay (as iPhones
- * can) or paints the video before its first frame shows the still, not an empty box.
+ * The film's first frame, as large as the content width and whole on the screen, with a "Watch it work" button; the
+ * film opens over the page in a native <dialog> (the top layer, so above the top bar and the phone's bottom bar; Esc
+ * closes it and the browser returns focus to the button), with its controls, and stops when it closes. Phones get the
+ * portrait film, sized to the screen's height.
  */
 function ProofFilm() {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    const large = window.matchMedia(LARGE);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    video.muted = true; // iOS checks the property before it allows autoplay
-    let visible = false;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [film, setFilm] = useState<(typeof FILMS)[keyof typeof FILMS] | null>(null);
 
-    const update = () => {
-      if (reduced.matches) {
-        video.pause();
-        return;
-      }
-      if (!visible) {
-        video.pause();
-        return;
-      }
-      const film = large.matches ? FILMS.large : FILMS.phone;
-      if (video.getAttribute("poster") !== film.poster) video.poster = film.poster;
-      const want = film.src;
-      if (video.dataset.film !== want) {
-        video.dataset.film = want;
-        video.src = want;
-        video.load();
-      }
-      video.play().catch(() => {});
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        update();
-      },
-      { rootMargin: "200px 0px", threshold: 0.2 },
-    );
-    io.observe(video);
-    large.addEventListener("change", update);
-    reduced.addEventListener("change", update);
-    return () => {
-      io.disconnect();
-      large.removeEventListener("change", update);
-      reduced.removeEventListener("change", update);
-    };
-  }, []);
+  const open = () => {
+    setFilm(window.matchMedia(LARGE).matches ? FILMS.large : FILMS.phone);
+    dialog.current?.showModal();
+  };
+  const close = () => dialog.current?.close();
 
   return (
-    <div className="relative aspect-[8/9] lg:aspect-[16/10]">
-      <picture>
-        <source media={LARGE} srcSet={FILMS.large.poster} />
-        <img
-          src={FILMS.phone.poster}
-          alt=""
-          decoding="async"
-          loading="lazy"
-          className="absolute inset-0 size-full object-cover object-[50%_81.5%] lg:object-center"
-        />
-      </picture>
-      <video
-        ref={ref}
-        muted
-        loop
-        playsInline
-        preload="none"
-        disablePictureInPicture
-        aria-label="A short silent film of the oneth app for accounting firms, with fictional data: oneth reads a supplier invoice and a person approves it, a client answers a question from their phone, a payment is matched to its bill and the month's checklist clears."
-        className="absolute inset-0 size-full object-cover object-[50%_81.5%] lg:object-center"
-      />
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={open}
+        aria-haspopup="dialog"
+        aria-label="Watch a 40-second silent film of oneth for accounting firms at work, with fictional data"
+        className="group relative block w-full overflow-hidden rounded-app-card border border-line bg-canvas text-left shadow-lift lg:rounded-[22px] lg:shadow-float"
+      >
+        <span className="relative block aspect-[8/9] lg:aspect-[16/10]">
+          <picture>
+            <source media={LARGE} srcSet={FILMS.large.poster} />
+            <img
+              src={FILMS.phone.poster}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover object-[50%_81.5%] transition-[filter] duration-300 group-hover:brightness-[0.94] lg:object-center"
+            />
+          </picture>
+          <span className="absolute inset-0 grid place-items-center">
+            <span className="flex items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-paper shadow-float transition-transform duration-300 group-hover:scale-[1.04] group-active:scale-[0.98]">
+              <span className="grid size-11 place-items-center rounded-full bg-paper text-ink">
+                <Play size={18} strokeWidth={0} className="ml-0.5 fill-current" />
+              </span>
+              <span className="text-[15px] font-semibold">
+                Watch it work <span className="font-normal text-paper/60">· 40 s, no sound</span>
+              </span>
+            </span>
+          </span>
+        </span>
+      </button>
+
+      <dialog
+        ref={dialog}
+        aria-label="oneth for accounting firms at work"
+        onClose={() => setFilm(null)}
+        onClick={(e) => e.target === e.currentTarget && close()}
+        className="film-dialog m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 backdrop:bg-ink/60 backdrop:backdrop-blur-sm"
+      >
+        <div className="relative">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close the film"
+            className="absolute -top-14 right-0 grid size-11 place-items-center rounded-full bg-paper text-ink shadow-float transition-colors hover:bg-line-soft"
+          >
+            <X size={18} strokeWidth={2} />
+          </button>
+          {film && (
+            <video
+              key={film.src}
+              src={film.src}
+              poster={film.poster}
+              controls
+              autoPlay
+              muted
+              playsInline
+              disablePictureInPicture
+              className="block h-auto max-h-[calc(100svh-7rem)] w-[min(92vw,1100px,calc((100svh-7rem)*1.6))] rounded-[18px] bg-ink shadow-float max-lg:w-auto max-lg:max-w-[92vw]"
+            />
+          )}
+        </div>
+      </dialog>
+    </>
   );
 }

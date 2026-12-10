@@ -1,17 +1,30 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { ArrowRight, Check, FileText } from "lucide-react";
+import { useGSAP } from "@/lib/animations";
+import { stepsAnimation } from "@/lib/home-animations";
 import { STEPS } from "@/lib/home";
 import AnchorLink from "./AnchorLink";
 import { useReveal } from "./useReveal";
 
 /**
  * How we work: four steps, one workflow at a time, each beside a small picture of what you get at that step
- * (fictional; docs/DECISIONS.md, L34). On large screens the heading stays beside the steps.
+ * (fictional; docs/DECISIONS.md, L34). On large screens the heading stays beside the steps. The numbers sit on a line
+ * that fills as the steps scroll past, each turning dark when the line reaches it (L50, lib/home-animations.ts); the
+ * markup is the full line with every number dark.
  */
 export default function Steps() {
   const root = useReveal<HTMLElement>();
+  const rail = useRef<HTMLOListElement>(null);
+  useGSAP(
+    () => {
+      if (!rail.current) return;
+      const mm = stepsAnimation(rail.current);
+      return () => mm.revert();
+    },
+    { scope: rail },
+  );
   const pictures = [<CallPicture key="call" />, <PlanPicture key="plan" />, <AlongsidePicture key="along" />, <RunPicture key="run" />];
   return (
     <section ref={root} id="how-we-work" aria-labelledby="how-title" className="relative py-14 sm:py-28">
@@ -29,18 +42,26 @@ export default function Steps() {
           </AnchorLink>
         </div>
 
-        <ol className="space-y-3">
+        <ol ref={rail} className="relative space-y-3">
+          {/* The line behind the numbers, and its dark fill (scaled from the top as the steps scroll past) */}
+          <span aria-hidden className="absolute bottom-10 left-[17px] top-10 w-[2px] rounded-full bg-line sm:left-[19px]" />
+          <span aria-hidden data-rail-fill className="absolute bottom-10 left-[17px] top-10 w-[2px] origin-top rounded-full bg-ink sm:left-[19px]" />
           {STEPS.map((s, i) => (
-            <li key={s.title} data-stagger className="card grid items-center gap-4 p-5 sm:gap-5 sm:grid-cols-[minmax(0,1fr)_232px] sm:p-6">
-              <div className="flex gap-4">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-[14px] font-semibold tabular-nums text-paper">{i + 1}</span>
+            <li key={s.title} data-stagger className="relative grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[40px_minmax(0,1fr)] sm:gap-4">
+              <span
+                data-rail-step
+                className="relative z-10 mt-6 grid size-9 place-items-center rounded-full border border-ink bg-ink text-[14px] font-semibold tabular-nums text-paper sm:size-10"
+              >
+                {i + 1}
+              </span>
+              <div className="card grid items-center gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_232px] sm:gap-5 sm:p-6">
                 <div>
                   <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{s.title}</h3>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{s.body}</p>
                 </div>
-              </div>
-              <div aria-hidden className="pl-13 font-app text-ink antialiased sm:rounded-[18px] sm:bg-canvas sm:p-3 sm:pl-3">
-                {pictures[i]}
+                <div aria-hidden className="font-app text-ink antialiased sm:rounded-[18px] sm:bg-canvas sm:p-3">
+                  {pictures[i]}
+                </div>
               </div>
             </li>
           ))}
