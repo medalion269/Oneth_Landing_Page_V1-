@@ -11,8 +11,8 @@ import { useReveal } from "./useReveal";
 /**
  * How we work: four steps, one workflow at a time, each beside a small picture of what you get at that step
  * (fictional; docs/DECISIONS.md, L34). On large screens the heading stays beside the steps. The numbers sit on a line
- * that fills as the steps scroll past, each turning dark when the line reaches it (L50, lib/home-animations.ts); the
- * markup is the full line with every number dark.
+ * that fills as the steps scroll past, each turning dark when the line reaches it (L50, lib/home-animations.ts); it runs
+ * from number to number and stops at the last (L52). The markup is the full line with every number dark.
  */
 export default function Steps() {
   const root = useReveal<HTMLElement>();
@@ -43,11 +43,15 @@ export default function Steps() {
         </div>
 
         <ol ref={rail} className="relative space-y-3">
-          {/* The line behind the numbers, and its dark fill (scaled from the top as the steps scroll past) */}
-          <span aria-hidden className="absolute bottom-10 left-[17px] top-10 w-[2px] rounded-full bg-line sm:left-[19px]" />
-          <span aria-hidden data-rail-fill className="absolute bottom-10 left-[17px] top-10 w-[2px] origin-top rounded-full bg-ink sm:left-[19px]" />
           {STEPS.map((s, i) => (
             <li key={s.title} data-stagger className="relative grid grid-cols-[36px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[40px_minmax(0,1fr)] sm:gap-4">
+              {/* The line from this number to the next (none after the last), and its dark fill */}
+              {i < STEPS.length - 1 && (
+                <>
+                  <span aria-hidden className="rail-seg absolute w-[2px] rounded-full bg-line" />
+                  <span aria-hidden data-rail-fill className="rail-seg absolute w-[2px] origin-top rounded-full bg-ink" />
+                </>
+              )}
               <span
                 data-rail-step
                 className="relative z-10 mt-6 grid size-9 place-items-center rounded-full border border-ink bg-ink text-[14px] font-semibold tabular-nums text-paper sm:size-10"

@@ -38,7 +38,7 @@ export default function Promises() {
       className="promises relative overflow-x-clip py-14 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pb-12 lg:pt-20"
     >
       <div className="container-x">
-        <SectionHeading id="trust-title" eyebrow="How we keep it safe" title="You stay in charge." pinned>
+        <SectionHeading id="trust-title" eyebrow="How we keep it safe" title="You stay in charge." pinned startBelowLg>
           AI should take the busywork, not the decisions you care about.
         </SectionHeading>
         <div data-stage className="relative mt-8 sm:mt-14 lg:mt-10">

@@ -74,7 +74,7 @@ export default function Hours() {
             </div>
 
             <div className="relative mx-auto -mt-2 w-[84%] drop-shadow-[0_6px_10px_rgb(24_24_27/0.12)]">
-            <div className="slip bg-white px-5 pb-7 pt-6 font-mono text-[12px] leading-[17px] text-ink">
+            <div className={`slip bg-white px-5 pt-6 font-mono ${n === 0 ? "pb-5 lg:pb-7" : "pb-7"} text-[12px] leading-[17px] text-ink`}>
               <p className="text-center text-[12.5px] font-semibold tracking-[0.18em]">ONETH · FREE CALL</p>
               <p className="text-center text-muted">20 minutes, a day that suits you</p>
               <Rule />
@@ -107,6 +107,8 @@ export default function Hours() {
                   ))}
                 </ol>
               )}
+              {/* Below 1024px the slip stays short until a job is ticked (the empty list is one line, L35, L52) */}
+              <div className={n === 0 ? "max-lg:hidden" : undefined}>
               <Rule />
               <p className="flex justify-between text-muted">
                 <span>Items</span>
@@ -118,6 +120,7 @@ export default function Hours() {
               </p>
               <Barcode />
               <p className="mt-2 text-center text-muted">No commitment</p>
+              </div>
             </div>
             </div>
 

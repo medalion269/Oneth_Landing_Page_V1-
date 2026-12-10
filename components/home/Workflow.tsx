@@ -34,7 +34,7 @@ export default function Workflow() {
       className="relative overflow-clip py-14 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12"
     >
       <div className="container-x">
-        <SectionHeading id="workflow-title" eyebrow="One workflow, start to finish" title="It does the work. Your team signs it off." pinned>
+        <SectionHeading id="workflow-title" eyebrow="One workflow, start to finish" title="It does the work. Your team signs it off." pinned startBelowLg>
           A supplier emails an invoice. This is what happens next.
         </SectionHeading>
 

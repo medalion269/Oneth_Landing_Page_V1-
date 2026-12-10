@@ -57,7 +57,7 @@ export default function Build() {
   return (
     <section ref={root} id="build" aria-labelledby="build-title" className="relative py-14 sm:py-28">
       <div className="container-x">
-        <SectionHeading id="build-title" eyebrow="What we build" title="The busywork, handled.">
+        <SectionHeading id="build-title" eyebrow="What we build" title="The busywork, handled." startBelowLg>
           The finance work every business has, whatever it sells.
         </SectionHeading>
 
@@ -96,7 +96,7 @@ export default function Build() {
             );
           })}
         </ul>
-        <p aria-hidden className="mt-3 text-center text-[13px] text-faint sm:hidden">
+        <p aria-hidden className="mt-3 text-[13px] text-faint sm:hidden">
           Swipe to see all six
         </p>
       </div>

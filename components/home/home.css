@@ -169,6 +169,21 @@
   }
 }
 
+/* How we work (Steps.tsx, L50, L52): the line from one step's number to the next. A number sits 24px down its row
+   (36px round, 40px from 640px); the rows are 12px apart */
+.rail-seg {
+  left: 17px;
+  top: 42px;
+  bottom: -54px;
+}
+@media (min-width: 640px) {
+  .rail-seg {
+    left: 19px;
+    top: 44px;
+    bottom: -56px;
+  }
+}
+
 /* Where the hours go (Hours.tsx, L50): the call's agenda as a printed slip. Its bottom edge is torn in small scallops;
    each new line feeds in from under the printer, which gives a short buzz. */
 .slip {

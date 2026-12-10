@@ -20,6 +20,10 @@ const PIN_MEDIA = "(min-width: 1024px) and (min-height: 700px) and (prefers-redu
 const SCRUB_MEDIA =
   "(max-width: 1023.98px) and (prefers-reduced-motion: no-preference), (max-height: 699.98px) and (prefers-reduced-motion: no-preference)";
 
+/** Phones and tablets (L52): reveals play once, so nothing fades out and back in as the visitor scrolls back up. */
+const playOnce = () => window.matchMedia("(max-width: 1023.98px)").matches;
+const toggles = () => (playOnce() ? "play none none none" : "play none none reverse");
+
 function revealHeading(root: HTMLElement) {
   const items = $$(root, "[data-heading] > *");
   if (!items.length) return;
@@ -32,7 +36,7 @@ function revealHeading(root: HTMLElement) {
       duration: 1,
       ease: "expo.out",
       stagger: 0.08,
-      scrollTrigger: { trigger: root, start: "top 80%", toggleActions: "play none none reverse" },
+      scrollTrigger: { trigger: root, start: "top 80%", toggleActions: toggles() },
     },
   );
 }
@@ -48,7 +52,7 @@ function revealItems(scope: ParentNode) {
         duration: 0.9,
         ease: "expo.out",
         delay: Number(el.dataset.revealDelay || 0),
-        scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none reverse" },
+        scrollTrigger: { trigger: el, start: "top 90%", toggleActions: toggles() },
       },
     );
   });
@@ -59,10 +63,12 @@ function revealBatch(scope: ParentNode) {
   const items = $$(scope, "[data-stagger]");
   if (!items.length) return;
   gsap.set(items, { opacity: 0, y: 36 });
+  const once = playOnce();
   ScrollTrigger.batch(items, {
     start: "top 90%",
+    once,
     onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "expo.out", overwrite: true }),
-    onLeaveBack: (els) => gsap.to(els, { opacity: 0, y: 36, duration: 0.4, overwrite: true }),
+    ...(once ? {} : { onLeaveBack: (els: Element[]) => gsap.to(els, { opacity: 0, y: 36, duration: 0.4, overwrite: true }) }),
   });
 }
 
@@ -193,22 +199,28 @@ export function workflowAnimation(root: HTMLElement) {
 }
 
 /**
- * How we work (components/home/Steps.tsx, L50): the line behind the step numbers fills as the steps scroll past, its tip
- * held at 60% of the screen, and each number turns dark as the tip reaches it. The markup is the full line with every
- * number dark; this starts them empty. Every screen size that allows motion.
+ * How we work (components/home/Steps.tsx, L50, L52): the line between the step numbers fills as the steps scroll past,
+ * its tip held at 60% of the screen: each stretch fills from one number reaching that height to the next one reaching
+ * it, so the line stops at the last number. Each number turns dark as the tip reaches it. The markup is the full line
+ * with every number dark; this starts them empty. Every screen size that allows motion.
  */
 export function stepsAnimation(rail: HTMLElement) {
   const mm = gsap.matchMedia();
   mm.add(MEDIA.motion, () => {
-    const fill = rail.querySelector<HTMLElement>("[data-rail-fill]");
-    if (fill) {
+    const steps = $$(rail, "[data-rail-step]");
+    $$(rail, "[data-rail-fill]").forEach((fill, i) => {
+      if (!steps[i + 1]) return;
       gsap.fromTo(
         fill,
         { scaleY: 0 },
-        { scaleY: 1, ease: "none", scrollTrigger: { trigger: rail, start: "top 60%", end: "bottom 60%", scrub: 0.4, invalidateOnRefresh: true } },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: { trigger: steps[i], start: "center 60%", endTrigger: steps[i + 1], end: "center 60%", scrub: 0.4, invalidateOnRefresh: true },
+        },
       );
-    }
-    $$(rail, "[data-rail-step]").forEach((step) => {
+    });
+    steps.forEach((step) => {
       gsap.fromTo(
         step,
         { backgroundColor: "#f8f7f4", borderColor: "#e8e7e4", color: "#71717a" },

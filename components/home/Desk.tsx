@@ -60,7 +60,7 @@ export default function Desk() {
       <div className="mx-auto max-w-[440px] lg:hidden" role="img" aria-label={label}>
         <DeskPhone />
       </div>
-      <p className="mt-4 text-center text-[13px] text-faint lg:mt-5">An example morning, with fictional data.</p>
+      <p className="mx-auto mt-4 max-w-[440px] text-[13px] text-faint lg:mt-5 lg:max-w-none lg:text-center">An example morning, with fictional data.</p>
     </div>
   );
 }
