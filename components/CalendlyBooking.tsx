@@ -35,7 +35,8 @@ export function calendlyUrl(prefill?: Prefill, embed = false, base = CALENDLY_UR
   ]
     .filter(Boolean)
     .join("&");
-  return qs ? `${base}?${qs}` : base;
+  // A slot's own link (the home page's time picker, L51) already has a query string
+  return qs ? `${base}${base.includes("?") ? "&" : "?"}${qs}` : base;
 }
 
 let loading: Promise<CalendlyApi> | null = null;

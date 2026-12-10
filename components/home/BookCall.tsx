@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, ArrowRight, Check, X } from "lucide-react";
 import { Wordmark } from "@/components/Brand";
 import { CalendlyModal } from "@/components/CalendlyBooking";
 import { jobLabel } from "@/lib/home";
 import { INTRO_CALL_URL } from "@/lib/site";
 import { validateSubmission, type FieldErrors, type SubmitResponse } from "@/lib/validation";
+import type { Slot, SlotsResponse } from "@/app/api/slots/route";
 import AnchorLink from "./AnchorLink";
 import { usePicks } from "./Picks";
 import { useReveal } from "./useReveal";
@@ -18,6 +19,26 @@ const NEXT = [
   { title: "Pick a time", body: "A 20-minute call, on a day that suits you." },
   { title: "Get a plan", body: "If AI is a good fit, you get a short written plan for one workflow, with a fixed price." },
 ];
+
+/** What happens next when the form offers a time first (L51). */
+const NEXT_WITH_TIMES = [
+  { title: "Pick a time", body: "A 20-minute call, at a time that suits you." },
+  { title: "Send this form", body: "It takes a minute. Then confirm the time with one click." },
+  NEXT[2],
+];
+
+/* The call's times in the visitor's own time zone, as Calendly shows them once the window opens. Only ever formatted in
+   the browser: the times arrive after the page loads. */
+const dayKey = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
+const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const slotLabel = (s: Slot) => `${weekday.format(new Date(s.start))} ${dayMonth.format(new Date(s.start))}, ${clock.format(new Date(s.start))}`;
+/** "Gulf time" in the UAE and Oman, otherwise "your time" (browsers name some zones by old names, so no city). */
+function zoneLabel() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  return /^Asia\/(Dubai|Muscat)$/.test(tz) ? "Gulf time" : "your time";
+}
 
 const inputCls =
   "h-12 w-full rounded-xl border border-line bg-paper px-3.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15 aria-[invalid=true]:border-[#dc2626] aria-[invalid=true]:focus:ring-[#dc2626]/15";
@@ -41,7 +62,8 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 /**
  * Book a free call: the one ask on the page. The request (with the jobs ticked in Hours.tsx) goes to /api/apply as an
  * `enquiry`; then Calendly's scheduler opens prefilled, the pilot form's flow (L32). Visitors who would rather pick a
- * time first can open the calendar straight away.
+ * time first can open the calendar straight away. When the server has Calendly's key (/api/slots, L51), the form starts
+ * with the week's open times: a picked time opens the scheduler straight at that slot, prefilled, to confirm.
  */
 export default function BookCall() {
   const root = useReveal<HTMLElement>();
@@ -54,6 +76,26 @@ export default function BookCall() {
   const [result, setResult] = useState<{ saved: boolean; email: string; name: string } | null>(null);
   const [booking, setBooking] = useState<"after-form" | "direct" | null>(null);
   const bookAgain = useRef<HTMLButtonElement>(null);
+  // Calendly's open times (L51); null until they arrive, and they never do without the server's Calendly key
+  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [slot, setSlot] = useState<Slot | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/slots")
+      .then((r) => (r.ok ? (r.json() as Promise<SlotsResponse>) : null))
+      .then((d) => {
+        // The list can be a few minutes old (cached on the server): only times at least 10 minutes away
+        const soon = Date.now() + 10 * 60_000;
+        const open = d?.enabled ? d.slots.filter((t) => Date.parse(t.start) > soon) : [];
+        if (live && open.length) setSlots(open);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const next = slots ? NEXT_WITH_TIMES : NEXT;
 
   const id = (name: string) => `${uid}-${name}`;
   const describedBy = (name: keyof FieldErrors) => (errors[name] ? `${id(name)}-error` : undefined);
@@ -122,7 +164,7 @@ export default function BookCall() {
         <div data-reveal className="lg:col-start-1 lg:row-start-2">
           <p className="text-[13px] font-medium text-muted lg:sr-only">What happens next</p>
           <ol className="mt-4 space-y-5 border-l border-line pl-6 lg:mt-0">
-            {NEXT.map((s, i) => (
+            {next.map((s, i) => (
               <li key={s.title} className="relative">
                 <span className="absolute -left-[37px] grid h-6 w-6 place-items-center rounded-full border border-line bg-paper text-[12px] font-semibold">
                   {i + 1}
@@ -142,7 +184,8 @@ export default function BookCall() {
               </span>
               <p className="mt-5 text-[22px] font-semibold tracking-[-0.02em]">Thanks{firstName ? `, ${firstName}` : ""}</p>
               <p className="mt-2 text-[15px] leading-relaxed text-muted">
-                Pick a time for your 20-minute call, or we&apos;ll be in touch at {result.email}.
+                {slot ? `Confirm ${slotLabel(slot)} (${zoneLabel()}) in the window, ` : "Pick a time for your 20-minute call, "}or we&apos;ll be in touch at{" "}
+                {result.email}.
               </p>
               {!result.saved && (
                 <div className="mt-5 flex gap-3 rounded-xl border border-[#fcd34d] bg-warn-soft p-3.5 text-[13.5px] leading-relaxed text-[#92400e]">
@@ -155,7 +198,7 @@ export default function BookCall() {
               )}
               <div className="mt-6 flex flex-wrap gap-3">
                 <button ref={bookAgain} type="button" onClick={() => setBooking("after-form")} className="btn btn-accent">
-                  Pick a time <ArrowRight size={16} strokeWidth={2} />
+                  {slot ? "Confirm the time" : "Pick a time"} <ArrowRight size={16} strokeWidth={2} />
                 </button>
                 <button type="button" onClick={() => setStatus("idle")} className="btn btn-ghost">
                   Send another
@@ -164,6 +207,7 @@ export default function BookCall() {
             </div>
           ) : (
             <form ref={formRef} noValidate onSubmit={onSubmit} className="space-y-4">
+              {slots && <SlotPicker slots={slots} value={slot} onChange={setSlot} />}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id={id("fullName")} label="Your name" error={errors.fullName}>
                   <input
@@ -279,7 +323,7 @@ export default function BookCall() {
                   </>
                 ) : (
                   <>
-                    Book a free call <ArrowRight size={16} strokeWidth={2} />
+                    {slot ? `Book ${slotLabel(slot)}` : "Book a free call"} <ArrowRight size={16} strokeWidth={2} />
                   </>
                 )}
               </button>
@@ -311,10 +355,76 @@ export default function BookCall() {
         }}
         prefill={booking === "after-form" && result ? { name: result.name, email: result.email } : undefined}
         brand={<Wordmark />}
-        url={INTRO_CALL_URL}
+        // After the form, a picked time opens Calendly straight at that slot's details step
+        url={booking === "after-form" && slot ? slot.url : INTRO_CALL_URL}
         title="Book your free call"
         bookedTitle="Your call is booked"
       />
     </section>
+  );
+}
+
+/**
+ * The week's open times (L51): the days that have any, then that day's times, in the visitor's time zone. Buttons inside the form,
+ * so they never submit it. Picking a time again clears it.
+ */
+function SlotPicker({ slots, value, onChange }: { slots: Slot[]; value: Slot | null; onChange: (s: Slot | null) => void }) {
+  const days: { key: string; slots: Slot[] }[] = [];
+  for (const s of slots) {
+    const key = dayKey.format(new Date(s.start));
+    const day = days.find((d) => d.key === key);
+    if (day) day.slots.push(s);
+    else if (days.length < 5) days.push({ key, slots: [s] });
+  }
+  const [dayAt, setDayAt] = useState(0);
+  const day = days[Math.min(dayAt, days.length - 1)];
+  return (
+    <div className="border-b border-line-soft pb-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[15px] font-semibold tracking-[-0.01em]">1. Pick a time</p>
+        <p className="text-[12.5px] text-muted first-letter:uppercase">{zoneLabel()} · 20 min</p>
+      </div>
+      <div role="radiogroup" aria-label="Day" className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
+        {days.map((d, i) => {
+          const first = new Date(d.slots[0].start);
+          const on = d === day;
+          return (
+            <button
+              key={d.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={`${weekday.format(first)} ${dayMonth.format(first)}, ${d.slots.length} open`}
+              onClick={() => {
+                setDayAt(i);
+                if (value && dayKey.format(new Date(value.start)) !== d.key) onChange(null);
+              }}
+              className={`rounded-[14px] border px-1 py-2 text-center transition-colors ${on ? "border-ink bg-ink text-paper" : "border-line bg-paper hover:border-ink/35"}`}
+            >
+              <span className="block text-[14px] font-semibold">{weekday.format(first)}</span>
+              <span className={`block text-[11.5px] tabular-nums ${on ? "text-paper/65" : "text-muted"}`}>{dayMonth.format(first)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div role="radiogroup" aria-label="Time" className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-2">
+        {day.slots.map((s) => {
+          const on = value?.start === s.start;
+          return (
+            <button
+              key={s.start}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(on ? null : s)}
+              className={`h-10 rounded-full border text-[14px] font-medium tabular-nums transition-colors ${on ? "border-accent bg-accent-soft text-accent-ink" : "border-line bg-paper hover:border-ink/35"}`}
+            >
+              {clock.format(new Date(s.start))}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-5 text-[15px] font-semibold tracking-[-0.01em]">2. Your details</p>
+    </div>
   );
 }

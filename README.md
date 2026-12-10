@@ -100,6 +100,8 @@ alter table public.waitlist enable row level security;
 
 The call booking after a call request uses `NEXT_PUBLIC_CALENDLY_INTRO_URL` (a 20-minute Calendly event; set it in Vercel and redeploy). Until it is set, the pilot call's event is used.
 
+With `CALENDLY_TOKEN` (a Calendly personal access token, server-only) the form starts with that event's open times for the week (`GET /api/slots`, cached 5 minutes); a picked time opens Calendly straight at that slot, prefilled. Without it, or if Calendly refuses, the form books as before (docs/DECISIONS.md, L51).
+
 The forms include a hidden honeypot field. Before launch, also add rate limiting at the edge (for example Vercel Firewall or Cloudflare).
 
 ## Analytics
@@ -121,6 +123,7 @@ app/
   not-found.tsx         the 404 page (status 404, noindex)
   globals.css           design tokens, CSS entrance animations, hero starting pose
   api/apply/route.ts    submission endpoint
+  api/slots/route.ts    the call's open times from Calendly (needs CALENDLY_TOKEN; off without it)
 components/home/         the home page (L33, L34; phones tidied in L35; finance work only since L36)
   HomeNav.tsx, HomeHero.tsx  top bar; headline, one button, then the desk
   Desk.tsx              the hero's picture: a trading company's finance work done by AI, checked by Sara (example, fictional); leans back and settles flat (large screens), its own one-card layout on phones
