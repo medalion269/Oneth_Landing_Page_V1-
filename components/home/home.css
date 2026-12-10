@@ -126,21 +126,24 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* The hero's hand-drawn underline under "headcount." (HomeHero.tsx, L50): drawn once the headline's words have risen
-   in. The markup is the drawn line, so reduced motion shows it still. */
+/* The hero's hand-drawn underline under "headcount." (HomeHero.tsx, L50): uncovered left to right, like a pen, once the
+   word has risen in (the words take about a second). A clip, not a dash along the path: the line keeps its thickness at
+   every size (non-scaling stroke), which makes a dash measure in screen pixels and show a piece of the line at the
+   start. The markup is the drawn line, so reduced motion shows it still. */
 .hero-underline path {
   stroke-width: max(2.5px, 0.055em);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
 }
 @keyframes hero-underline {
   from {
-    stroke-dashoffset: 1;
+    clip-path: inset(-60% 100% -60% 0);
+  }
+  to {
+    clip-path: inset(-60% -3% -60% 0);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-underline path {
-    animation: hero-underline 0.8s cubic-bezier(0.65, 0, 0.35, 1) both 1.3s;
+  .hero-underline {
+    animation: hero-underline 0.75s cubic-bezier(0.65, 0, 0.35, 1) both 1.25s;
   }
 }
 
