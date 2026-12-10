@@ -6,7 +6,7 @@ import { ScrollTrigger } from "@/lib/animations";
 import { requestFormMode, type FormMode } from "@/lib/form-mode";
 import { scrollToId } from "@/lib/scroll";
 
-type Tab = {
+export type Tab = {
   label: string;
   target: string;
   icon: ComponentType<{ size?: number }>;
@@ -15,19 +15,24 @@ type Tab = {
   section: string;
 };
 
-const tabs: Tab[] = [
+/** The round button beside the tabs: the page's one ask. */
+export type TabBarCta = { target: string; label: string; ariaLabel: string; icon: ComponentType<{ size?: number }>; mode?: FormMode };
+
+/** The accounting-firm page's tabs and button (the defaults). */
+const FIRM_TABS: Tab[] = [
   { label: "Home", target: "top", icon: IconHome, section: "top" },
   { label: "How it works", target: "how-it-works", icon: IconFlow, section: "how-it-works" },
   { label: "Features", target: "features", icon: IconGrid, section: "features" },
   { label: "Calculator", target: "capacity", icon: IconPercent, section: "capacity" },
 ];
+const FIRM_CTA: TabBarCta = { target: "demo", label: "Demo", ariaLabel: "Book a demo", icon: IconArrowUpRight, mode: "pilot" };
 
 /**
  * Phones and tablets: an app-style bottom bar instead of a top menu.
  * A glass tab bar follows the section you are reading, and a round button
- * beside it books a demo from anywhere on the page.
+ * beside it books a demo from anywhere on the page. The home page passes its own tabs and button (L54).
  */
-export default function MobileTabBar() {
+export default function MobileTabBar({ tabs = FIRM_TABS, cta = FIRM_CTA }: { tabs?: Tab[]; cta?: TabBarCta }) {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
@@ -60,7 +65,7 @@ export default function MobileTabBar() {
       window.removeEventListener("resize", schedule);
       ScrollTrigger.removeEventListener("refresh", schedule);
     };
-  }, []);
+  }, [tabs]);
 
   // Step aside while someone is typing in the form, so the keyboard has room
   useEffect(() => {
@@ -114,15 +119,15 @@ export default function MobileTabBar() {
       </div>
 
       <a
-        href="#demo"
-        onClick={(e) => go(e, "demo", "pilot")}
-        aria-label="Book a demo"
+        href={`#${cta.target}`}
+        onClick={(e) => go(e, cta.target, cta.mode)}
+        aria-label={cta.ariaLabel}
         className="anim-rise grid h-[66px] w-[66px] shrink-0 place-items-center rounded-full bg-accent text-white shadow-[0_14px_30px_-10px_rgb(3_63_254/0.75),inset_0_1px_0_rgb(255_255_255/0.25)] transition-transform active:scale-95"
         style={{ "--d": "120ms" } as React.CSSProperties}
       >
         <span className="flex flex-col items-center gap-[3px]">
-          <IconArrowUpRight size={20} />
-          <span className="text-[10.5px] font-semibold">Demo</span>
+          <cta.icon size={20} />
+          <span className="text-[10.5px] font-semibold">{cta.label}</span>
         </span>
       </a>
     </nav>

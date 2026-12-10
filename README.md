@@ -132,7 +132,7 @@ components/home/         the home page (L33, L34; phones tidied in L35; finance 
   Build.tsx             what we build: a bento of small examples of finance work; on phones one row to swipe
   Steps.tsx, Proof.tsx, Promises.tsx, Questions.tsx  how we work (each step with what you get), our own product (the words, then the film's first frame with a "Watch it work" button; the film opens over the page: from 1024px public/proof-film-large.mp4, made in proof-film/, kept local; on phones hero-film.mp4 from its first close-up; stills proof-film-large-poster.jpg and proof-film-poster.jpg), trust (each promise shown), questions (beside a sticky heading)
   BookCall.tsx          the call form, then the Calendly window; "Open the calendar" books without the form
-  MobileCta.tsx, HomeFooter.tsx, home.css  the phone bottom bar; the footer (the dunes); the page's own CSS
+  HomeTabBar.tsx, HomeFooter.tsx, home.css  the phone bottom bar (the accounting-firm page's MobileTabBar with the home page's tabs); the footer (the dunes); the page's own CSS
 components/            the accounting-firm page and the shared parts
   Navbar.tsx            hides on scroll down, returns on scroll up
   Hero.tsx              word-by-word headline; the clickable app rises and fills the screen

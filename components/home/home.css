@@ -80,18 +80,6 @@
   }
 }
 
-/* Phones: the "Book a free call" bar rises in once the hero's own button has scrolled away */
-.mobile-cta {
-  transition:
-    transform 0.4s var(--ease-out-expo),
-    opacity 0.3s ease;
-}
-.mobile-cta[data-shown="false"] {
-  transform: translateY(130%);
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* How we keep it safe (Promises.tsx, lib/home-animations.ts, L49): on large screens the three cards start as one
    blue oneth panel, split apart and turn over into the promises. The panel's pieces and its frame are drawn only
    while that scene runs (the timeline sets data-flip on the section); everywhere else, and with reduced

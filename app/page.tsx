@@ -4,8 +4,8 @@ import Build from "@/components/home/Build";
 import HomeFooter from "@/components/home/HomeFooter";
 import HomeHero from "@/components/home/HomeHero";
 import HomeNav from "@/components/home/HomeNav";
+import HomeTabBar from "@/components/home/HomeTabBar";
 import Hours from "@/components/home/Hours";
-import MobileCta from "@/components/home/MobileCta";
 import { PicksProvider } from "@/components/home/Picks";
 import Promises from "@/components/home/Promises";
 import Proof from "@/components/home/Proof";
@@ -43,7 +43,7 @@ export default function Home() {
         </main>
       </PicksProvider>
       <HomeFooter />
-      <MobileCta />
+      <HomeTabBar />
       <ScrollManager />
     </>
   );

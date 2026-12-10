@@ -9,8 +9,8 @@ import { onAnchorClick } from "@/lib/scroll";
 
 /**
  * Desktop: the floating top bar of the accounting-firm page (it hides while reading down and returns on scroll up),
- * with one button. Phones and tablets: the wordmark and a "Book a call" link at the top of the page; once the hero's
- * button has scrolled away, the bottom bar (MobileCta) offers the call.
+ * with one button. Phones and tablets: the wordmark and a "Book a call" link at the top of the page, and the
+ * app-style bottom bar (HomeTabBar, L54) with the sections and the call.
  */
 export default function HomeNav() {
   const ref = useRef<HTMLElement>(null);
