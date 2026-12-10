@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { ListChecks, LockKeyhole, UserCheck, type LucideIcon } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
+import { useGSAP } from "@/lib/animations";
+import { promisesAnimation } from "@/lib/home-animations";
 import { BILL, PROMISES, money } from "@/lib/home";
-import { useReveal } from "./useReveal";
 
 const ICONS: Record<(typeof PROMISES)[number]["icon"], LucideIcon> = { approve: UserCheck, record: ListChecks, lock: LockKeyhole };
 const PICTURES: Record<(typeof PROMISES)[number]["icon"], () => ReactNode> = { approve: RulesPicture, record: HistoryPicture, lock: DataPicture };
@@ -12,37 +13,63 @@ const PICTURES: Record<(typeof PROMISES)[number]["icon"], () => ReactNode> = { a
 /**
  * How we keep it safe: three promises, each one something we do, not a certification, and each shown by what it looks
  * like in the work (fictional; docs/DECISIONS.md, L34).
+ *
+ * On large screens the three cards start as one picture of the app at work (the product film's still, which the page
+ * shows just above), split apart and turn over into the promises as you scroll (L49). The markup is the finished
+ * cards; the picture's three slices sit on the cards' backs and are drawn only while that scene runs (home.css).
  */
 export default function Promises() {
-  const root = useReveal<HTMLElement>();
+  const root = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      if (!root.current) return;
+      const mm = promisesAnimation(root.current);
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <section ref={root} id="trust" aria-labelledby="trust-title" className="relative py-14 sm:py-28">
+    <section
+      ref={root}
+      id="trust"
+      aria-labelledby="trust-title"
+      className="promises relative overflow-x-clip py-14 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pb-12 lg:pt-20"
+    >
       <div className="container-x">
-        <SectionHeading id="trust-title" eyebrow="How we keep it safe" title="You stay in charge.">
+        <SectionHeading id="trust-title" eyebrow="How we keep it safe" title="You stay in charge." pinned>
           AI should take the busywork, not the decisions you care about.
         </SectionHeading>
-        <ul className="mt-8 grid gap-3 sm:mt-14 md:grid-cols-3 md:gap-4">
-          {PROMISES.map((p) => {
-            const Icon = ICONS[p.icon];
-            const Picture = PICTURES[p.icon];
-            return (
-              <li key={p.title} data-stagger className="card flex flex-col p-4 md:p-2.5">
-                <div aria-hidden className="flex items-center font-app text-ink antialiased md:h-[196px] md:rounded-[18px] md:bg-canvas md:px-4">
-                  <Picture />
-                </div>
-                <div className="px-1 pt-4 md:px-3.5 md:pb-3.5 md:pt-5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink text-paper">
-                      <Icon size={16} strokeWidth={1.75} />
-                    </span>
-                    <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{p.title}</h3>
+        <div data-stage className="relative mt-8 sm:mt-14 lg:mt-10">
+          <ul data-cards className="promise-row grid gap-3 md:grid-cols-3 md:gap-4">
+            {PROMISES.map((p, i) => {
+              const Icon = ICONS[p.icon];
+              const Picture = PICTURES[p.icon];
+              return (
+                <li key={p.title} data-stagger data-card className="promise-card relative flex">
+                  <div className="promise-face card flex w-full flex-col p-4 md:p-2.5">
+                    <div aria-hidden className="flex items-center font-app text-ink antialiased md:h-[196px] md:rounded-[18px] md:bg-canvas md:px-4">
+                      <Picture />
+                    </div>
+                    <div className="px-1 pt-4 md:px-3.5 md:pb-3.5 md:pt-5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink text-paper">
+                          <Icon size={16} strokeWidth={1.75} />
+                        </span>
+                        <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{p.title}</h3>
+                      </div>
+                      <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">{p.body}</p>
+                    </div>
                   </div>
-                  <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">{p.body}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div aria-hidden data-slice className="promise-slice absolute inset-0 overflow-hidden rounded-2xl">
+                    <div className="promise-shot absolute inset-y-0 w-[300%]" style={{ left: `${-100 * i}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div aria-hidden data-frame className="promise-frame pointer-events-none absolute inset-y-0 left-4 right-4 rounded-2xl" />
+        </div>
       </div>
     </section>
   );

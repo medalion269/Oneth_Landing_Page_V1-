@@ -104,3 +104,36 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* How we keep it safe (Promises.tsx, lib/home-animations.ts, L49): on large screens the three cards start as one
+   picture of the app at work, split apart and turn over into the promises. The slices and the picture's frame are
+   drawn only while that scene runs (the timeline sets data-flip on the section); everywhere else, and with reduced
+   motion, the cards are plain. */
+.promise-slice,
+.promise-frame {
+  display: none;
+}
+.promises[data-flip] .promise-row {
+  perspective: 2000px;
+}
+.promises[data-flip] .promise-card {
+  transform-style: preserve-3d;
+}
+.promises[data-flip] .promise-face,
+.promises[data-flip] .promise-slice {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.promises[data-flip] .promise-slice {
+  display: block;
+  transform: rotateY(180deg);
+}
+.promises[data-flip] .promise-frame {
+  display: block;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
+}
+/* The film's still (Proof.tsx shows it just above, so it is already loaded), cropped to the top of the overview */
+.promise-shot {
+  background: url("/proof-film-large-poster.jpg") 50% 4% / cover no-repeat;
+}

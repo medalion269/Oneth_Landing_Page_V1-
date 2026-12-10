@@ -155,7 +155,7 @@ components/            the accounting-firm page and the shared parts
   Brand.tsx             the oneth name, wordmark and icon (shared with the app)
 lib/
   animations.ts         every scroll timeline of the accounting-firm page, one function per section
-  home-animations.ts    the home page's reveals, the desk's lean and its bill scene
+  home-animations.ts    the home page's reveals, the desk's lean, its bill scene and the promises turning over
   home.ts               the home page's words, jobs and its worked example (amounts and VAT in code)
   app-url.ts            where the "Sign in" links point
   capacity.ts           the calculator's arithmetic (whole minutes and dirhams, no DOM)

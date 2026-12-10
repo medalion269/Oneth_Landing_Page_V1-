@@ -5,8 +5,9 @@
  * always rendered in its finished state and timelines animate from earlier states, so reduced-motion visitors and
  * anyone without JavaScript see the whole page; only transforms and opacity move.
  *
- * The page is simple on purpose: sections rise in as they arrive, and one scene (a supplier's invoice becoming a bill a
- * person approves) plays as you scroll. It is pinned on large, tall screens and scrubbed in place everywhere else.
+ * The page is simple on purpose: sections rise in as they arrive, and two scenes play as you scroll: a supplier's
+ * invoice becoming a bill a person approves, and the promises turning over (L49). Each is pinned on large, tall screens
+ * and scrubbed in place on shorter ones; on phones the bill scene scrubs in place and the promises rise in.
  */
 
 import { gsap, ScrollTrigger, MEDIA } from "./animations";
@@ -181,6 +182,104 @@ export function workflowAnimation(root: HTMLElement) {
     revealHeading(root);
     const tl = billTimeline(scene);
     ScrollTrigger.create({ trigger: scene, start: "top 75%", end: "bottom 55%", scrub: 1, animation: tl });
+  });
+
+  return mm;
+}
+
+/** Large screens too short to pin a whole section: the scene plays in place as it scrolls through. */
+const SHORT_DESKTOP_MEDIA = "(min-width: 1024px) and (max-height: 699.98px) and (prefers-reduced-motion: no-preference)";
+
+/** The cards' corner radius (the .card class) */
+const CARD_RADIUS = 16;
+const SLICE_SHADOW_OFF = "0px 0px 0px 1px rgba(24, 24, 27, 0), 0px 18px 36px -20px rgba(24, 24, 27, 0)";
+const SLICE_SHADOW_ON = "0px 0px 0px 1px rgba(24, 24, 27, 0.08), 0px 18px 36px -20px rgba(24, 24, 27, 0.4)";
+
+/**
+ * How we keep it safe (components/home/Promises.tsx, L49): the three cards start as one picture of the app at work
+ * (each card's back holds a third of it), split apart, then turn over one after another into the promises, leaning a
+ * little as they turn and landing flat. The finished markup is the three cards, face up.
+ */
+function promisesTimeline(root: HTMLElement) {
+  const tl = gsap.timeline();
+  const stage = root.querySelector<HTMLElement>("[data-stage]");
+  const row = root.querySelector<HTMLElement>("[data-cards]");
+  const frame = root.querySelector<HTMLElement>("[data-frame]");
+  const cards = $$(root, "[data-card]");
+  const slices = $$(root, "[data-slice]");
+  if (!stage || !row || !frame || cards.length !== 3 || slices.length !== 3) return tl;
+  const [left, , right] = cards;
+  // The gap between the cards (16px on large screens), read once: values recomputed on refresh would become the
+  // "before" state that tearing the scene down restores
+  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+  const r = `${CARD_RADIUS}px`;
+  // Flush, the slices' inner corners are square, so the three read as one picture
+  const flush = [`${r} 0px 0px ${r}`, "0px 0px 0px 0px", `0px ${r} ${r} 0px`];
+
+  // fromTo draws each starting state as soon as the scene is set up, so the picture is whole before it scrolls in
+  // 1 the picture splits into three (the outer slices start pulled in over the gaps)
+  tl.fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "none" }, 0.3)
+    .fromTo(stage, { scale: 1.04, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(left, { x: gap }, { x: -28, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(right, { x: -gap }, { x: 28, duration: 0.8, ease: "power2.inOut" }, 0.3)
+    .fromTo(
+      slices,
+      { borderRadius: (i: number) => flush[i], boxShadow: SLICE_SHADOW_OFF },
+      { borderRadius: `${r} ${r} ${r} ${r}`, boxShadow: SLICE_SHADOW_ON, duration: 0.4, ease: "power1.out" },
+      0.3,
+    );
+  // 2 each slice turns over into its promise, leaning out a little on the way and landing flat
+  // (one tween per card, not a stagger, so all three draw their starting side at once)
+  cards.forEach((card, i) => {
+    tl.fromTo(card, { rotationY: -180 }, { rotationY: 0, duration: 1, ease: "power2.inOut" }, 1.15 + i * 0.1);
+  });
+  tl.to(left, { x: 0, duration: 1, ease: "power2.inOut" }, 1.15)
+    .to(right, { x: 0, duration: 1, ease: "power2.inOut" }, 1.35)
+    .to(left, { rotation: -4, duration: 0.5, ease: "sine.out", yoyo: true, repeat: 1 }, 1.15)
+    .to(right, { rotation: 4, duration: 0.5, ease: "sine.out", yoyo: true, repeat: 1 }, 1.35)
+    .to({}, { duration: 0.35 });
+  return tl;
+}
+
+export function promisesAnimation(root: HTMLElement) {
+  const mm = gsap.matchMedia();
+  const row = root.querySelector<HTMLElement>("[data-cards]");
+  if (!row) return mm;
+  // The slices and the picture's frame are drawn only while the scene runs (home.css)
+  const flipOn = () => {
+    root.setAttribute("data-flip", "");
+    return () => root.removeAttribute("data-flip");
+  };
+
+  mm.add(PIN_MEDIA, () => {
+    const off = flipOn();
+    revealHeading(root);
+    const tl = promisesTimeline(root);
+    ScrollTrigger.create({
+      trigger: root,
+      start: "top top",
+      end: "+=140%",
+      pin: true,
+      scrub: 1,
+      anticipatePin: 1,
+      animation: tl,
+    });
+    return off;
+  });
+
+  mm.add(SHORT_DESKTOP_MEDIA, () => {
+    const off = flipOn();
+    revealHeading(root);
+    const tl = promisesTimeline(root);
+    ScrollTrigger.create({ trigger: row, start: "top 95%", end: "bottom 70%", scrub: 1, animation: tl });
+    return off;
+  });
+
+  // Phones and tablets: the heading and the cards rise in, as before
+  mm.add(MEDIA.mobile, () => {
+    revealHeading(root);
+    revealItems(root);
+    revealBatch(root);
   });
 
   return mm;
