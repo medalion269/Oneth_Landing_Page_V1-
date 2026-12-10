@@ -1,9 +1,10 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { type ReactNode, useRef, useSyncExternalStore } from "react";
 import { ArrowRight, Cable, ChartColumn, Check, FileText, Landmark, MessageCircle, Search, type LucideIcon } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { BUILD } from "@/lib/home";
+import { SwipeDots, swipeTo, useSwipeIndex } from "./Swipe";
 import { useReveal } from "./useReveal";
 
 const ICONS: Record<(typeof BUILD)[number]["icon"], LucideIcon> = {
@@ -54,6 +55,8 @@ export default function Build() {
   const root = useReveal<HTMLElement>();
   const cards = ORDER.map((icon) => BUILD.find((b) => b.icon === icon)!);
   const swipe = useSyncExternalStore(subscribeSwipe, isSwipe, notSwipe);
+  const row = useRef<HTMLUListElement>(null);
+  const at = useSwipeIndex(row, cards.length);
   return (
     <section ref={root} id="build" aria-labelledby="build-title" className="relative py-14 sm:py-28">
       <div className="container-x">
@@ -64,6 +67,7 @@ export default function Build() {
         {/* Phones: one row to swipe, each card most of the screen wide with the next one peeking in, instead of six tall
             cards stacked (L35). The row runs to the screen's edges and keeps its cards' shadows inside its padding. */}
         <ul
+          ref={row}
           tabIndex={swipe ? 0 : undefined}
           aria-label="Examples of what we build"
           className="swipe-row -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden px-5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 lg:grid-cols-3"
@@ -96,9 +100,7 @@ export default function Build() {
             );
           })}
         </ul>
-        <p aria-hidden className="mt-3 text-[13px] text-faint sm:hidden">
-          Swipe to see all six
-        </p>
+        <SwipeDots count={cards.length} at={at} onPick={(i) => swipeTo(row.current, i)} label="Examples" />
       </div>
     </section>
   );

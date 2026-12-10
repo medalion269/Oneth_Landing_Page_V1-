@@ -202,11 +202,11 @@ export function workflowAnimation(root: HTMLElement) {
  * How we work (components/home/Steps.tsx, L50, L52): the line between the step numbers fills as the steps scroll past,
  * its tip held at 60% of the screen: each stretch fills from one number reaching that height to the next one reaching
  * it, so the line stops at the last number. Each number turns dark as the tip reaches it. The markup is the full line
- * with every number dark; this starts them empty. Every screen size that allows motion.
+ * with every number dark; this starts them empty. From 640px with motion allowed (phones swipe a row instead, L53).
  */
 export function stepsAnimation(rail: HTMLElement) {
   const mm = gsap.matchMedia();
-  mm.add(MEDIA.motion, () => {
+  mm.add("(min-width: 640px) and (prefers-reduced-motion: no-preference)", () => {
     const steps = $$(rail, "[data-rail-step]");
     $$(rail, "[data-rail-fill]").forEach((fill, i) => {
       if (!steps[i + 1]) return;

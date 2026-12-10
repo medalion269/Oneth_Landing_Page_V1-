@@ -301,8 +301,8 @@ function Bill() {
               </span>
             </span>
           </p>
-          {/* Her signature over a line (tablets and up; on phones the line under the bill is too narrow for it) */}
-          <div aria-hidden className="relative ml-auto mt-1 hidden h-[52px] w-[220px] sm:block">
+          {/* Her signature over a line, on its own row under the approval (on phones too, L53) */}
+          <div aria-hidden className="relative ml-auto mt-1 h-[52px] w-[220px]">
             <Signature className="absolute bottom-3 right-3 h-[46px] w-auto text-ink" />
             <span className="absolute bottom-0 right-0 w-[150px] border-t border-line pt-1 text-right text-[11px] text-faint">Sara · 08:51</span>
           </div>

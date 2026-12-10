@@ -169,6 +169,25 @@
   }
 }
 
+/* You stay in charge on phones (Promises.tsx, L53): the section is the blue panel itself, the same ruled field the
+   desktop cards start as, with the promises as white cards to swipe */
+@media (max-width: 639.98px) {
+  .promises {
+    background-image:
+      repeating-linear-gradient(to bottom, transparent 0 27px, rgb(255 255 255 / 0.07) 27px 28px),
+      linear-gradient(to bottom, var(--color-accent), var(--color-accent-ink));
+  }
+  .promises .eyebrow {
+    color: rgb(255 255 255 / 0.75);
+  }
+  .promises .headline {
+    color: #fff;
+  }
+  .promises [data-heading] > p:last-child {
+    color: rgb(255 255 255 / 0.82);
+  }
+}
+
 /* How we work (Steps.tsx, L50, L52): the line from one step's number to the next. A number sits 24px down its row
    (36px round, 40px from 640px); the rows are 12px apart */
 .rail-seg {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { SwipeDots, swipeTo, useSwipeIndex } from "./Swipe";
 import { ListChecks, LockKeyhole, UserCheck, type LucideIcon } from "lucide-react";
 import { BrandMark } from "@/components/Brand";
 import SectionHeading from "@/components/SectionHeading";
@@ -21,6 +22,8 @@ const PICTURES: Record<(typeof PROMISES)[number]["icon"], () => ReactNode> = { a
  */
 export default function Promises() {
   const root = useRef<HTMLElement>(null);
+  const row = useRef<HTMLUListElement>(null);
+  const at = useSwipeIndex(row, PROMISES.length);
   useGSAP(
     () => {
       if (!root.current) return;
@@ -38,21 +41,31 @@ export default function Promises() {
       className="promises relative overflow-x-clip py-14 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pb-12 lg:pt-20"
     >
       <div className="container-x">
+        {/* Phones (L53): the section is the blue panel itself, the oneth mark at its top */}
+        <BrandMark size={44} className="mb-6 rounded-[11px] shadow-float sm:hidden" />
         <SectionHeading id="trust-title" eyebrow="How we keep it safe" title="You stay in charge." pinned startBelowLg>
           AI should take the busywork, not the decisions you care about.
         </SectionHeading>
         <div data-stage className="relative mt-8 sm:mt-14 lg:mt-10">
-          <ul data-cards className="promise-row grid gap-3 md:grid-cols-3 md:gap-4">
+          {/* Phones (L53): one row to swipe, white cards on the blue, like What we build's row */}
+          <ul
+            ref={row}
+            data-cards
+            className="promise-row swipe-row grid gap-3 md:grid-cols-3 md:gap-4 max-sm:-mx-5 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-5 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:px-5 max-sm:py-2"
+          >
             {PROMISES.map((p, i) => {
               const Icon = ICONS[p.icon];
               const Picture = PICTURES[p.icon];
               return (
-                <li key={p.title} data-stagger data-card className="promise-card relative flex">
-                  <div className="promise-face card flex w-full flex-col p-4 md:p-2.5">
-                    <div aria-hidden className="flex items-center font-app text-ink antialiased md:h-[196px] md:rounded-[18px] md:bg-canvas md:px-4">
+                <li key={p.title} data-stagger data-card className="promise-card relative flex max-sm:w-[85%] max-sm:max-w-[330px] max-sm:shrink-0 max-sm:snap-start">
+                  <div className="promise-face card flex w-full flex-col p-4 max-sm:p-2.5 md:p-2.5">
+                    <div
+                      aria-hidden
+                      className="flex items-center font-app text-ink antialiased max-sm:h-[196px] max-sm:rounded-[18px] max-sm:bg-canvas max-sm:px-4 md:h-[196px] md:rounded-[18px] md:bg-canvas md:px-4"
+                    >
                       <Picture />
                     </div>
-                    <div className="px-1 pt-4 md:px-3.5 md:pb-3.5 md:pt-5">
+                    <div className="px-1 pt-4 max-sm:px-3.5 max-sm:pb-3.5 max-sm:pt-5 md:px-3.5 md:pb-3.5 md:pt-5">
                       <div className="flex items-center gap-2.5">
                         <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-ink text-paper">
                           <Icon size={16} strokeWidth={1.75} />
@@ -71,6 +84,7 @@ export default function Promises() {
           </ul>
           <div aria-hidden data-frame className="promise-frame pointer-events-none absolute inset-y-0 left-4 right-4 rounded-2xl" />
         </div>
+        <SwipeDots count={PROMISES.length} at={at} onPick={(i) => swipeTo(row.current, i)} label="Promises" light />
       </div>
     </section>
   );
