@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { Wordmark } from "./Brand";
 import { signInUrl } from "@/lib/app-url";
 import { IconArrowRight } from "./icons";
@@ -54,9 +55,10 @@ export default function Navbar() {
           aria-label="Main"
           className="mx-auto flex h-14 max-w-[1180px] items-center gap-6 rounded-full border border-transparent pl-2 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-4 lg:group-data-[scrolled=true]/nav:border-line lg:group-data-[scrolled=true]/nav:bg-paper/85 lg:group-data-[scrolled=true]/nav:shadow-soft lg:group-data-[scrolled=true]/nav:backdrop-blur-md"
         >
-          <a href="#top" onClick={go} className="flex items-center gap-2 rounded-lg" aria-label="oneth home">
+          {/* The logo goes to oneth.ai's home page (L55): the way back for visitors who came from it */}
+          <Link href="/" className="flex items-center gap-2 rounded-lg" aria-label="oneth home">
             <Wordmark className="h-[26px]" />
-          </a>
+          </Link>
 
           <ul className="hidden items-center gap-1 lg:flex">
             {links.map((l) => (

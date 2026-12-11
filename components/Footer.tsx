@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import Brand, { Wordmark } from "./Brand";
 import { signInUrl } from "@/lib/app-url";
 
@@ -39,6 +40,14 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              {/* Back to oneth.ai's home page (L55), as the home page's footer links here */}
+              <li>
+                <Link href="/" className={linkCls}>
+                  <span>
+                    <Brand /> for any business
+                  </span>
+                </Link>
+              </li>
               {signInUrl && (
                 <li>
                   <a href={signInUrl} className={linkCls}>
