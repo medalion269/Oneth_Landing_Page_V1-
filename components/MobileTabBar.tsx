@@ -1,26 +1,39 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { IconArrowUpRight, IconFlow, IconGrid, IconHome, IconPercent } from "./icons";
+import Link from "next/link";
+import { BrandMark } from "./Brand";
+import { IconArrowUpRight, IconFlow, IconGrid, IconPercent } from "./icons";
 import { ScrollTrigger } from "@/lib/animations";
 import { requestFormMode, type FormMode } from "@/lib/form-mode";
 import { scrollToId } from "@/lib/scroll";
 
 export type Tab = {
   label: string;
-  target: string;
   icon: ComponentType<{ size?: number }>;
+  /** The section of this page the tab scrolls to. */
+  target?: string;
+  /** Or another page the tab goes to (L56); such a tab never lights up. */
+  href?: string;
   mode?: FormMode;
   /** First section this tab lights up for; it stays lit until the next tab's section (page order). */
-  section: string;
+  section?: string;
 };
+
+/** oneth's own mark as a tab's icon: the way to oneth.ai's home page. */
+function OnethMark({ size = 20 }: { size?: number }) {
+  return <BrandMark size={size} className="rounded-[5px]" />;
+}
 
 /** The round button beside the tabs: the page's one ask. */
 export type TabBarCta = { target: string; label: string; ariaLabel: string; icon: ComponentType<{ size?: number }>; mode?: FormMode };
 
-/** The accounting-firm page's tabs and button (the defaults). */
+/**
+ * The accounting-firm page's tabs and button (the defaults). Its first tab goes to oneth.ai's home page (L56): "Home"
+ * only scrolled to this page's top, and the page had no way back to the main site on a phone.
+ */
 const FIRM_TABS: Tab[] = [
-  { label: "Home", target: "top", icon: IconHome, section: "top" },
+  { label: "oneth.ai", href: "/", icon: OnethMark },
   { label: "How it works", target: "how-it-works", icon: IconFlow, section: "how-it-works" },
   { label: "Features", target: "features", icon: IconGrid, section: "features" },
   { label: "Calculator", target: "capacity", icon: IconPercent, section: "capacity" },
@@ -34,7 +47,8 @@ const FIRM_CTA: TabBarCta = { target: "demo", label: "Demo", ariaLabel: "Book a 
  */
 export default function MobileTabBar({ tabs = FIRM_TABS, cta = FIRM_CTA }: { tabs?: Tab[]; cta?: TabBarCta }) {
   const ref = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
+  // No tab lit (-1) where the first tab is a link to another page and no section has been reached yet
+  const [active, setActive] = useState(() => (tabs[0]?.section ? 0 : -1));
 
   // Light up the tab for the section at the middle of the screen. Measured on
   // every scroll frame (not with toggles), so big jumps past pinned scenes land right.
@@ -42,8 +56,9 @@ export default function MobileTabBar({ tabs = FIRM_TABS, cta = FIRM_CTA }: { tab
     let raf = 0;
     const measure = () => {
       const line = window.innerHeight * 0.55;
-      let idx = 0;
+      let idx = -1;
       tabs.forEach((tab, i) => {
+        if (!tab.section) return;
         const el = document.getElementById(tab.section);
         // A pinned section sits inside a GSAP pin-spacer; that wrapper holds its real place in the page
         const anchor = el?.parentElement?.classList.contains("pin-spacer") ? el.parentElement : el;
@@ -99,23 +114,35 @@ export default function MobileTabBar({ tabs = FIRM_TABS, cta = FIRM_CTA }: { tab
         {/* Sliding highlight behind the active tab */}
         <span
           aria-hidden
-          className="absolute inset-y-1.5 left-1.5 rounded-full bg-accent-soft transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          style={{ width: `calc((100% - 12px) / ${tabs.length})`, transform: `translateX(${active * 100}%)` }}
+          className="absolute inset-y-1.5 left-1.5 rounded-full bg-accent-soft transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{ width: `calc((100% - 12px) / ${tabs.length})`, transform: `translateX(${Math.max(active, 0) * 100}%)`, opacity: active < 0 ? 0 : 1 }}
         />
-        {tabs.map((t, i) => (
-          <a
-            key={t.label}
-            href={`#${t.target}`}
-            onClick={(e) => go(e, t.target, t.mode)}
-            aria-current={active === i ? "location" : undefined}
-            className={`relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[10.5px] font-medium tracking-[-0.01em] transition-colors duration-300 ${
-              active === i ? "text-accent-ink" : "text-muted"
-            }`}
-          >
-            <t.icon size={20} />
-            <span className="max-w-full truncate px-0.5">{t.label}</span>
-          </a>
-        ))}
+        {tabs.map((t, i) => {
+          const cls = `relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[10.5px] font-medium tracking-[-0.01em] transition-colors duration-300 ${
+            active === i ? "text-accent-ink" : "text-muted"
+          }`;
+          const inner = (
+            <>
+              <t.icon size={20} />
+              <span className="max-w-full truncate px-0.5">{t.label}</span>
+            </>
+          );
+          return t.href ? (
+            <Link key={t.label} href={t.href} className={cls}>
+              {inner}
+            </Link>
+          ) : (
+            <a
+              key={t.label}
+              href={`#${t.target}`}
+              onClick={(e) => go(e, t.target ?? "top", t.mode)}
+              aria-current={active === i ? "location" : undefined}
+              className={cls}
+            >
+              {inner}
+            </a>
+          );
+        })}
       </div>
 
       <a
