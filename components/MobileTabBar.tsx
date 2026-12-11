@@ -15,6 +15,8 @@ export type Tab = {
   target?: string;
   /** Or another page the tab goes to (L56); such a tab never lights up. */
   href?: string;
+  /** A shorter label for phones under 380px wide, where a tab is narrower than about 66px (L57). */
+  short?: string;
   mode?: FormMode;
   /** First section this tab lights up for; it stays lit until the next tab's section (page order). */
   section?: string;
@@ -34,7 +36,7 @@ export type TabBarCta = { target: string; label: string; ariaLabel: string; icon
  */
 const FIRM_TABS: Tab[] = [
   { label: "oneth.ai", href: "/", icon: OnethMark },
-  { label: "How it works", target: "how-it-works", icon: IconFlow, section: "how-it-works" },
+  { label: "How it works", short: "Process", target: "how-it-works", icon: IconFlow, section: "how-it-works" },
   { label: "Features", target: "features", icon: IconGrid, section: "features" },
   { label: "Calculator", target: "capacity", icon: IconPercent, section: "capacity" },
 ];
@@ -124,7 +126,9 @@ export default function MobileTabBar({ tabs = FIRM_TABS, cta = FIRM_CTA }: { tab
           const inner = (
             <>
               <t.icon size={20} />
-              <span className="max-w-full truncate px-0.5">{t.label}</span>
+              {/* Under 380px the label loses its side padding, and a long one gives way to its short form (L57) */}
+              <span className={`max-w-full truncate px-0.5 max-[379.98px]:px-0 ${t.short ? "max-[379.98px]:hidden" : ""}`}>{t.label}</span>
+              {t.short && <span className="max-w-full truncate min-[380px]:hidden">{t.short}</span>}
             </>
           );
           return t.href ? (
